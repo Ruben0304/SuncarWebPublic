@@ -1,5 +1,5 @@
 import type { EtiquetaOferta, Oferta, OfertaSimplificada } from "@/types/ofertas";
-import { extraerConfigKit, type PotenciasCatalogo } from "./configurador";
+import { extraerConfigKit, type FotosCatalogo, type PotenciasCatalogo } from "./configurador";
 import { construirInstalacion, type MaterialCatalogo } from "./instalacion";
 
 // Mapeo de los kits publicados, compartido por el render en servidor y la
@@ -169,8 +169,29 @@ export function potenciasDeCatalogo(
   return potencias;
 }
 
+/** codigo → foto, a partir de las respuestas de /api/productos/lite. */
+export function fotosDeCatalogo(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  respuestas: any[],
+): FotosCatalogo {
+  const fotos: FotosCatalogo = new Map();
+  for (const respuesta of respuestas) {
+    if (!respuesta?.success || !Array.isArray(respuesta.data)) continue;
+    for (const grupo of respuesta.data) {
+      for (const m of grupo.materiales ?? []) {
+        if (m?.codigo && typeof m.foto === "string" && m.foto) {
+          fotos.set(String(m.codigo), m.foto);
+        }
+      }
+    }
+  }
+  return fotos;
+}
+
 /** Desde el navegador: pide el catálogo; si falla, se lee de las descripciones. */
-export async function cargarPotencias(baseUrl: string): Promise<PotenciasCatalogo> {
+export async function cargarCatalogo(
+  baseUrl: string,
+): Promise<{ potencias: PotenciasCatalogo; fotos: FotosCatalogo }> {
   const respuestas = await Promise.all(
     CATEGORIAS_POTENCIA.map((c) =>
       fetch(`${baseUrl}${rutaCatalogoLite(c)}`)
@@ -178,7 +199,12 @@ export async function cargarPotencias(baseUrl: string): Promise<PotenciasCatalog
         .catch(() => null),
     ),
   );
-  return potenciasDeCatalogo(respuestas);
+  return { potencias: potenciasDeCatalogo(respuestas), fotos: fotosDeCatalogo(respuestas) };
+}
+
+/** Solo las potencias (lo que usa el sitio anterior en Next). */
+export async function cargarPotencias(baseUrl: string): Promise<PotenciasCatalogo> {
+  return (await cargarCatalogo(baseUrl)).potencias;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -195,14 +221,16 @@ export function mapOfertasPublicas(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   lista: any[],
   potencias?: PotenciasCatalogo,
+  fotos?: FotosCatalogo,
 ): OfertaSimplificada[] {
-  return lista.map((o) => mapOferta(o, potencias));
+  return lista.map((o) => mapOferta(o, potencias, fotos));
 }
 
 function mapOferta(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   o: any,
   potencias?: PotenciasCatalogo,
+  fotos?: FotosCatalogo,
 ): OfertaSimplificada {
   return {
     id: o.numero_oferta || o.id || o._id || null,
@@ -227,7 +255,7 @@ function mapOferta(
       o.tipo_oferta === "generica" && o.estado === "aprobada_para_enviar",
     categorias: extraerCategorias(o.items),
     codigos: extraerCodigos(o.items),
-    config: extraerConfigKit(o.items, o.nombre_completo, potencias),
+    config: extraerConfigKit(o.items, o.nombre_completo, potencias, fotos),
     voltaje: voltajeDe(o.voltaje),
     etiquetas: etiquetasDe(o.etiquetas),
   };

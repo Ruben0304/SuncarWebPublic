@@ -15,6 +15,9 @@ export interface ItemConfig {
 /** potenciaKW del catálogo por material_codigo (kW, kWh o kW del panel). */
 export type PotenciasCatalogo = Map<string, number>;
 
+/** foto del catálogo por material_codigo. */
+export type FotosCatalogo = Map<string, string>;
+
 const redondear = (n: number) => Math.round(n * 100) / 100;
 
 /** Coma decimal fija: toLocaleString difiere entre servidor y navegador. */
@@ -38,6 +41,7 @@ export function extraerConfigKit(
   items: ItemConfig[] | null | undefined,
   nombreKit?: string | null,
   potencias?: PotenciasCatalogo,
+  fotos?: FotosCatalogo,
 ): ConfigKit | null {
   let inversorKw = 0;
   let inversorUnidades = 0;
@@ -48,6 +52,10 @@ export function extraerConfigKit(
   let panelM2: number | null = null;
   let inversorCodigo: string | null = null;
   let bateriaCodigo: string | null = null;
+  let inversorFoto: string | null = null;
+  let bateriaFoto: string | null = null;
+  const fotoDe = (item: ItemConfig) =>
+    (item.material_codigo ? fotos?.get(String(item.material_codigo)) : undefined) ?? null;
 
   for (const item of items ?? []) {
     const categoria = normalizarCategoria(item.categoria);
@@ -64,6 +72,7 @@ export function extraerConfigKit(
       inversorKw += kw * cantidad;
       inversorUnidades += cantidad;
       inversorCodigo ??= item.material_codigo ?? null;
+      inversorFoto ??= fotoDe(item);
     } else if (categoria === "BATERIAS") {
       if (/COMBINADORA/i.test(texto)) continue;
       const kwh = delCatalogo ?? numero(texto, /(\d+(?:[.,]\d+)?)\s*KWH?/i);
@@ -71,6 +80,7 @@ export function extraerConfigKit(
       bateriaKwh += kwh * cantidad;
       bateriaUnidades += cantidad;
       bateriaCodigo ??= item.material_codigo ?? null;
+      bateriaFoto ??= fotoDe(item);
     } else if (categoria === "PANELES") {
       paneles += cantidad;
       panelW ??= delCatalogo
@@ -99,6 +109,8 @@ export function extraerConfigKit(
     panelM2: panelM2 === null ? null : redondear(panelM2),
     inversorCodigo,
     bateriaCodigo,
+    inversorFoto,
+    bateriaFoto,
   };
 }
 

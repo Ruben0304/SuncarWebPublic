@@ -9,6 +9,7 @@ import {
   idDeDetalle,
   mapOfertaDetalle,
   mapOfertasPublicas,
+  fotosDeCatalogo,
   potenciasDeCatalogo,
   rutaCatalogoLite,
 } from "./ofertas-publicas";
@@ -64,7 +65,11 @@ export async function obtenerOfertasPublicas(): Promise<
     Promise.all(CATEGORIAS_POTENCIA.map((c) => pedirJson(rutaCatalogoLite(c)))),
   ]);
   if (!data?.success || !Array.isArray(data.data)) return null;
-  return mapOfertasPublicas(data.data, potenciasDeCatalogo(respuestasCatalogo));
+  return mapOfertasPublicas(
+    data.data,
+    potenciasDeCatalogo(respuestasCatalogo),
+    fotosDeCatalogo(respuestasCatalogo),
+  );
 }
 
 export async function obtenerOfertaPublica(

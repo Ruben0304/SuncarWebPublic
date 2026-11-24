@@ -46,7 +46,7 @@
     const lista: Ranura[] = [];
     if (!kit) return lista;
     const c = kit.config;
-    const inversor = fotoDeEquipo(c.inversorCodigo, null, 0.55);
+    const inversor = fotoDeEquipo(c.inversorCodigo, c.inversorFoto, 0.55);
     lista.push({
       clave: "inversor",
       etiqueta: etiquetaInversor(c),
@@ -57,7 +57,7 @@
       solape: 24,
     });
     if (indiceVisible >= 1 && c.bateriaUnidades > 0) {
-      const bateria = fotoDeEquipo(c.bateriaCodigo, null, 0.62);
+      const bateria = fotoDeEquipo(c.bateriaCodigo, c.bateriaFoto, 0.62);
       lista.push({
         clave: "bateria",
         etiqueta: etiquetaBateria(c),

@@ -2,7 +2,7 @@ import { clientStorage } from "@/lib/clientStorage";
 import { kitsConfigurables } from "@/lib/ofertas/configurador";
 import {
   OFERTAS_PUBLICAS_QUERY,
-  cargarPotencias,
+  cargarCatalogo,
   mapOfertasPublicas,
 } from "@/lib/ofertas/ofertas-publicas";
 import { recomendadorService } from "@/services/api/recomendadorService";
@@ -106,9 +106,9 @@ export class EstadoOfertas {
       this.loading = true;
       this.error = null;
 
-      const [response, potencias] = await Promise.all([
+      const [response, catalogo] = await Promise.all([
         fetch(`${BACKEND_URL}/api/ofertas/confeccion/?${OFERTAS_PUBLICAS_QUERY}`),
-        cargarPotencias(BACKEND_URL),
+        cargarCatalogo(BACKEND_URL),
       ]);
       if (!response.ok) {
         this.error = `Error al cargar ofertas (${response.status})`;
@@ -117,7 +117,7 @@ export class EstadoOfertas {
 
       const data = await response.json();
       if (data.success && Array.isArray(data.data)) {
-        this.ofertas = mapOfertasPublicas(data.data, potencias);
+        this.ofertas = mapOfertasPublicas(data.data, catalogo.potencias, catalogo.fotos);
       } else {
         this.error = data.message || "Error al cargar ofertas";
       }

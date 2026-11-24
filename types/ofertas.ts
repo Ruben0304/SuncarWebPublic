@@ -14,6 +14,9 @@ export interface ConfigKit {
   /** material_codigo del inversor y de la batería, para sus fotos. */
   inversorCodigo: string | null;
   bateriaCodigo: string | null;
+  /** Foto del inversor y de la batería en el catálogo, para cuando no hay una recortada propia. */
+  inversorFoto: string | null;
+  bateriaFoto: string | null;
 }
 
 /** Un listón de la tarjeta de un kit («Más vendida»…). Lo pone el equipo desde el panel. */
