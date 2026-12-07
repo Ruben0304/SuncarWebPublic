@@ -43,7 +43,7 @@ const mensaje = [
 pausa();
 const lema = linea("La energía que nos une");
 const raya2 = pausa();
-const fecha = ["Miércoles", "09 diciembre 2026", "2:00 p. m."].map(linea);
+const fecha = ["Miércoles", "09 diciembre 2026", "4:00 a 9:00 p. m."].map(linea);
 const raya3 = pausa();
 const lugar = linea("Paneque");
 const direccion = ["Malecón Entre 24 y 26 ·", "Vedado, La Habana"].map(linea);
@@ -61,8 +61,8 @@ const noPuedo = whatsapp(`Hola, no podré asistir a ${fiesta}.\nMi nombre es: `)
 <BaseLayout
   title={`${tipo} | Suncar`}
   fullTitle
-  description="Miércoles 9 de diciembre de 2026, 2:00 p. m. · Paneque, Vedado."
-  ogImage={`/images/invitaciones/previa-${acompanante ? "acompanante" : "personal"}.jpg`}
+  description="Miércoles 9 de diciembre de 2026, de 4:00 a 9:00 p. m. · Paneque, Vedado."
+  ogImage={`/images/invitaciones/previa-${acompanante ? "acompanante" : "personal"}-4pm.jpg`}
   noindex
 >
   <main class="invitacion">
@@ -87,7 +87,7 @@ const noPuedo = whatsapp(`Hola, no podré asistir a ${fiesta}.\nMi nombre es: `)
       <hr style={`--i:${raya2}`} />
 
       <p class="fecha">
-        <time datetime="2026-12-09T14:00">{fecha.map((l) => <Escribe {...l} />)}</time>
+        <time datetime="2026-12-09T16:00">{fecha.map((l) => <Escribe {...l} />)}</time>
       </p>
       <hr style={`--i:${raya3}`} />
 
