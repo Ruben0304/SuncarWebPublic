@@ -1,0 +1,23 @@
+---
+/**
+ * Una línea que se "escribe" letra a letra solo con CSS: cada letra ya ocupa su
+ * sitio (el texto no salta) y aparece cuando le toca según --i. El lector de
+ * pantalla lee la línea entera, no letra por letra.
+ */
+export interface Letra {
+  c: string;
+  i: number;
+}
+
+interface Props {
+  texto: string;
+  palabras: Letra[][];
+}
+
+const { texto, palabras } = Astro.props;
+---
+
+<span class="linea">
+  <span class="sr-only">{texto}</span>
+  <span aria-hidden="true">{palabras.map((letras, n) => (<>{n > 0 && " "}<span class="palabra">{letras.map((l) => <span class="letra" style={`--i:${l.i}`}>{l.c}</span>)}</span></>))}</span>
+</span>
