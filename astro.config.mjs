@@ -27,7 +27,8 @@ export default defineConfig({
     sitemap({
       // Las zonas de /tienda se navegan por hash (#inversor, #bateria...),
       // no son URLs propias: no deben entrar como páginas sueltas al sitemap.
-      filter: (page) => !page.includes("#"),
+      // Las invitaciones son para quien recibe el enlace: fuera del sitemap.
+      filter: (page) => !page.includes("#") && !page.includes("/invitaciones"),
     }),
   ],
   image: {
