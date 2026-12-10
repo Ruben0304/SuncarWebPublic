@@ -1,62 +1,256 @@
 ---
 import SiteLayout from "~/layouts/SiteLayout.astro";
-import Lottie from "~/components/ui/Lottie.svelte";
 import { obtenerContacto } from "@/lib/contacto";
+import { imageSrcset, optimizedImage } from "@/lib/image";
+import MapaDepot from "~/components/tienda/MapaDepot.svelte";
+import { ICONOS } from "~/components/tienda/iconos";
+import { imagenResponsive } from "~/lib/imagenes";
+import { getBackendUrl } from "@/lib/backend-url";
+import { memo } from "@/lib/memo";
+import { ZONAS, productosDeZona } from "@/components/tienda/zonas";
+import type { ArticuloTienda } from "@/types/tienda";
 
-// "Tienda Física" del menú: la tienda aún no abre, así que es una página de
-// «próximamente» con aviso por WhatsApp. La tienda online es /productos.
+// "Tienda Física" del menú: Suncar Depot. Aún no abre, así que anuncia dónde
+// está y qué habrá, con aviso por WhatsApp; más adelante mostrará su stock.
+// La tienda online es /productos.
 const contacto = await obtenerContacto();
-const mensaje = encodeURIComponent("Hola, quiero enterarme cuando abran la tienda de productos fotovoltaicos");
+const mensaje = encodeURIComponent("Hola, quiero enterarme cuando abran Suncar Depot, la tienda de 42 y 21");
 const whatsappLink = `https://wa.me/${contacto.whatsapp}?text=${mensaje}`;
+
+/** Vacío = no se muestra. Una línea por renglón. */
+const HORARIO: string = "Lunes a sábado, de 9:00 a. m. a 6:00 p. m.\nDomingo cerrado";
+
+const datos = [
+  { titulo: "Dónde", valor: "Esquina de 42 y 21, Playa, La Habana" },
+  ...(HORARIO ? [{ titulo: "Horario", valor: HORARIO }] : []),
+  { titulo: "Apertura", valor: "Muy pronto" },
+];
+
+// Ubicación exacta de la tienda (la que compartió Fabi desde Google Maps).
+const TIENDA = { lat: 23.112694, lng: -82.422444 };
+const COMO_LLEGAR = `https://www.google.com/maps/search/?api=1&query=${TIENDA.lat},${TIENDA.lng}`;
+
+// Las categorías son las de la tienda online; cada una muestra la foto de un
+// artículo real del catálogo. Si el catálogo no responde, sale el icono.
+const catalogo = await memo<ArticuloTienda[] | null>("depot:catalogo", 10 * 60 * 1000, async () => {
+  try {
+    const r = await fetch(`${getBackendUrl()}/api/productos/catalogo-web?limit=200`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.success && Array.isArray(d.data) ? d.data : null;
+  } catch {
+    return null;
+  }
+});
+
+// Electrodomésticos no va: la tienda física no los vende.
+const categorias = ZONAS.filter((zona) => zona.id !== "electrodomesticos").map((zona) => {
+  const ejemplo = productosDeZona(zona, catalogo ?? []).find((p) => p.foto);
+  return {
+    nombre: zona.nombre,
+    Icono: ICONOS[zona.id],
+    foto: ejemplo?.foto ? imagenResponsive(ejemplo.foto, [96, 192]) : null,
+    modelo: ejemplo?.modelo ?? "",
+  };
+});
+
+// Salen de la tienda en dos direcciones: unas hacia la izquierda y otras hacia la derecha.
+const porLado = Math.ceil(categorias.length / 2);
+const lados = [
+  { clase: "izq", dir: -1, fase: 0, items: categorias.filter((_, i) => i % 2 === 0) },
+  { clase: "der", dir: 1, fase: 0.5, items: categorias.filter((_, i) => i % 2 === 1) },
+];
+
+// Un recorrido dura un ciclo entero cuando hay sitio para varias a la vez (pantalla ancha); en
+// pantallas estrechas solo la primera parte del ciclo: sale una, cruza y entonces sale la siguiente.
+const f = 100 / porLado;
+const estilos = `
+.depot-flujo{container-type:inline-size;position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden;--recorrido:calc(50cqw + 6rem);--ciclo:21s}
+.depot-carta{position:absolute;left:50%;top:50%;width:11.75rem;margin:-1.75rem 0 0 -5.875rem;opacity:0;
+  animation:depot-salir-uno var(--ciclo) linear infinite;
+  animation-delay:calc((var(--i) + var(--fase)) * var(--ciclo) / ${porLado} * -1)}
+@keyframes depot-salir{
+  0%{translate:0 0;scale:.4;opacity:0}
+  16%{translate:calc(var(--dir) * var(--recorrido) * .16) 0;scale:1;opacity:1}
+  82%{translate:calc(var(--dir) * var(--recorrido) * .82) 0;scale:1;opacity:1}
+  100%{translate:calc(var(--dir) * var(--recorrido)) 0;scale:1;opacity:0}}
+@keyframes depot-salir-uno{
+  0%{translate:0 0;scale:.4;opacity:0}
+  ${(f * 0.16).toFixed(2)}%{translate:calc(var(--dir) * var(--recorrido) * .16) 0;scale:1;opacity:1}
+  ${(f * 0.82).toFixed(2)}%{translate:calc(var(--dir) * var(--recorrido) * .82) 0;scale:1;opacity:1}
+  ${f.toFixed(2)}%,100%{translate:calc(var(--dir) * var(--recorrido)) 0;scale:1;opacity:0}}
+@media (min-width:1024px){.depot-carta{animation-name:depot-salir}}
+.depot-aro{animation:depot-latido 2.8s ease-out infinite}
+.depot-aro+.depot-aro{animation-delay:1.4s}
+@keyframes depot-latido{from{transform:scale(1);opacity:.85}to{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .depot-aro{animation:none;opacity:0}
+  .depot-flujo{container-type:normal;inset:auto;left:0;right:0;top:1rem;display:flex;gap:.75rem;overflow-x:auto;padding:0 .75rem;pointer-events:auto}
+  .depot-lado{display:contents}
+  .depot-carta{position:static;margin:0;animation:none;opacity:1;flex-shrink:0}}
+`;
+
+// Portadas de los reels de Instagram, guardadas aquí para no incrustar nada de fuera.
+const reels = [
+  {
+    portada: "/images/depot/reel-adelanto.webp",
+    href: "https://www.instagram.com/suncar.srl/reel/DgaWAcSx_7m/",
+    titulo: "Un adelanto",
+    alt: "Suncar Depot: adelanto de la nueva tienda física",
+  },
+  {
+    portada: "/images/depot/reel-ubicacion.webp",
+    href: "https://www.instagram.com/suncar_ventas/reel/DgiL0MkJ5vK/",
+    titulo: "Cómo reconocerla",
+    alt: "Suncar Depot está en la esquina de 42 y 21, Playa",
+  },
+];
 ---
 
 <SiteLayout
-  title="Tienda física - Próximamente"
-  description="Estamos afinando los últimos detalles para abrir nuestra primera tienda de productos fotovoltaicos en Playa, La Habana. Escríbenos y te avisamos apenas abramos."
+  title="Suncar Depot, nuestra tienda física"
+  description="Suncar Depot: nuestra primera tienda física de productos fotovoltaicos, en la esquina de 42 y 21, Playa, La Habana. Muy pronto abrimos."
   path="/tienda"
   marca="ventas"
 >
-  <main class="pt-28 pb-20 px-4">
-    <div class="max-w-5xl mx-auto">
-      <div class="mb-12 flex justify-center">
-        <div class="w-full max-w-md md:max-w-lg">
-          <div class="w-full h-full flex items-center justify-center min-h-[300px] sm:min-h-[400px] lg:min-h-[500px]">
-            <Lottie client:visible src="https://s3.suncarsrl.com/lottie/tienda.lottie" class="w-full h-auto" />
+  <main class="px-4 pb-20 pt-28 lg:pt-36">
+    <div class="mx-auto max-w-6xl">
+      <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        <div class="text-center lg:text-left">
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#012928]/60">Nuestra tienda física</p>
+          <h1 class="mt-3 text-5xl font-bold leading-[1.05] text-[#012928] sm:text-6xl lg:text-7xl">
+            Suncar
+            <span class="underline decoration-[#AFEB17] decoration-[6px] underline-offset-[10px]">Depot</span>
+          </h1>
+          <p class="mx-auto mt-6 max-w-md text-lg leading-relaxed text-[#012928]/70 lg:mx-0">
+            Los equipos de Suncar Ventas, para verlos de cerca. Estamos dando los últimos toques.
+          </p>
+
+          <dl class="mx-auto mt-8 max-w-md divide-y divide-[#012928]/10 border-y border-[#012928]/10 text-left lg:mx-0">
+            {datos.map((d) => (
+              <div class="flex gap-4 py-3.5">
+                <dt class="w-24 shrink-0 text-sm text-[#012928]/50">{d.titulo}</dt>
+                <dd class="whitespace-pre-line font-semibold text-[#012928]">{d.valor}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full rounded-xl bg-[#012928] px-7 py-3.5 text-center font-semibold text-white transition-transform duration-150 active:scale-[0.97] sm:w-auto"
+            >
+              Avísame cuando abra
+            </a>
+            <a
+              href="/productos"
+              class="w-full rounded-xl border border-[#012928]/25 px-7 py-3.5 text-center font-semibold text-[#012928] transition-colors hover:border-[#012928] sm:w-auto"
+            >
+              Ver productos online
+            </a>
           </div>
+        </div>
+
+        <div class="mx-auto grid w-full max-w-lg grid-cols-2 gap-3 sm:gap-5">
+          {reels.map((reel, i) => (
+            <a
+              href={reel.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`group block ${i === 1 ? "pt-10" : ""}`}
+              aria-label={`Ver en Instagram. ${reel.alt}`}
+            >
+              <span class="relative block aspect-[9/16] overflow-hidden rounded-3xl bg-white shadow-[0_30px_60px_-30px_rgba(1,41,40,0.55)]">
+                <img
+                  src={optimizedImage(reel.portada, 480)}
+                  srcset={imageSrcset(reel.portada, [240, 480, 720])}
+                  sizes="(min-width: 1024px) 250px, 45vw"
+                  alt={reel.alt}
+                  width="720"
+                  height="1280"
+                  decoding="async"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
+                />
+                <span class="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#012928] shadow-lg">
+                  <svg viewBox="0 0 24 24" class="ml-0.5 h-4 w-4 fill-current" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+                </span>
+              </span>
+              <span class="mt-3 block text-center text-sm font-semibold text-[#012928]">{reel.titulo}</span>
+            </a>
+          ))}
         </div>
       </div>
 
-      <div class="text-center bg-white/80 backdrop-blur rounded-3xl shadow-xl border border-white/50 p-10 md:p-16">
-        <span class="inline-block mx-auto mb-6 bg-[#012928] text-white px-4 py-1 text-sm rounded-full font-semibold">
-          Próximamente
-        </span>
-        <h1 class="text-4xl md:text-5xl font-bold text-primary mb-6">Nuestra tienda está casi lista</h1>
-        <p class="text-lg md:text-xl text-gray-700 leading-relaxed mb-8">
-          Estamos afinando los últimos detalles para abrir nuestra primera tienda de productos fotovoltaicos.
-          Queremos ofrecerte equipos de calidad y componentes de alto rendimiento a lo largo de todo el país para
-          que puedas impulsar tus proyectos con energía solar confiable. Muy pronto estará disponible en Esquina 42 y 21, Municipio Playa, Provincia La Habana 📍.
-        </p>
-        <div class="text-base text-gray-600 leading-relaxed mb-10">
-          Mientras tanto, nuestro equipo está listo para asesorarte y diseñar soluciones a la medida.
-          Si deseas recibir una notificación apenas abramos, escríbenos y con gusto te mantendremos al tanto.
+      <section class="mt-20 lg:mt-28" aria-labelledby="encontraras">
+        <h2 id="encontraras" class="text-center text-2xl font-bold text-[#012928] sm:text-3xl">
+          Lo que vas a encontrar
+        </h2>
+        <p class="mx-auto mt-3 max-w-md text-center text-[#012928]/65">En la esquina de 42 y 21, Playa.</p>
+
+        <div class="relative mt-8 h-[34rem] overflow-hidden rounded-[2rem] border border-[#012928]/10 shadow-[0_40px_70px_-45px_rgba(1,41,40,0.6)] sm:h-[36rem]">
+          <MapaDepot client:visible lat={TIENDA.lat} lng={TIENDA.lng} nombre="Suncar Depot" />
+
+          <!-- La tienda, en el centro del mapa: grande y con halo para que no se pierda entre las calles. -->
+          <div class="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+            <span class="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.75)_38%,rgba(255,255,255,0)_70%)]"></span>
+            <span class="relative block h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem]">
+              <span class="depot-aro absolute inset-0 rounded-full border-2 border-[#AFEB17]"></span>
+              <span class="depot-aro absolute inset-0 rounded-full border-2 border-[#AFEB17]"></span>
+              <span class="relative flex h-full w-full items-center justify-center rounded-full border-[3px] border-white bg-[#012928] shadow-[0_18px_36px_-10px_rgba(1,41,40,0.8)]">
+                <img src="/images/logo-icon-white.png" alt="" width="40" height="40" class="h-9 w-9 sm:h-10 sm:w-10" />
+              </span>
+              <span class="absolute bottom-[calc(100%+0.6rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#012928] px-3.5 py-1 text-[13px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(1,41,40,0.7)]">Suncar Depot</span>
+            </span>
+          </div>
+
+          <!-- De la tienda salen las categorías, hacia los dos lados. Con movimiento reducido quedan fijas en una fila. -->
+          <div class="depot-flujo">
+            {lados.map((lado) => (
+              <ul class="depot-lado" aria-label="Categorías de productos">
+                {lado.items.map(({ nombre, Icono, foto, modelo }, i) => (
+                  <li
+                    class="depot-carta flex items-center gap-2.5 rounded-2xl border border-[#012928]/10 bg-white/95 p-1.5 pr-3 shadow-[0_18px_40px_-26px_rgba(1,41,40,0.6)]"
+                    style={`--i:${i};--dir:${lado.dir};--fase:${lado.fase}`}
+                  >
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#012928]/[0.06] text-[#012928]">
+                      {foto ? (
+                        <img src={foto.src} srcset={foto.srcset} sizes="44px" alt="" width="44" height="44" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+                      ) : (
+                        <Icono class="h-5 w-5" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-[13px] font-bold leading-tight text-[#012928]">{nombre}</span>
+                      {modelo && <span class="block truncate text-[11px] leading-tight text-[#012928]/55">{modelo}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+
+          <div class="pointer-events-none absolute inset-x-3 bottom-3 z-30 sm:inset-x-auto sm:bottom-4 sm:left-4">
+            <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-2xl border border-[#012928]/10 bg-white/90 py-2.5 pl-4 pr-2.5 shadow-[0_18px_40px_-26px_rgba(1,41,40,0.55)] backdrop-blur-md">
+              <p class="text-sm font-semibold leading-snug text-[#012928]">
+                Suncar Depot
+                <span class="block font-normal text-[#012928]/60">Esquina de 42 y 21, Playa</span>
+              </p>
+              <a
+                href={COMO_LLEGAR}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 rounded-xl bg-[#012928] px-4 py-2 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.97]"
+              >
+                Cómo llegar
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full sm:w-auto rounded-2xl bg-[#012928] text-white font-semibold px-8 py-3 shadow-lg shadow-[#AFEB17]/20 transition-transform hover:scale-[1.02] text-center"
-          >
-            Avísame cuando esté listo
-          </a>
-          <a
-            href="/ofertas"
-            class="w-full sm:w-auto rounded-2xl border border-primary/30 text-primary font-semibold px-8 py-3 hover:border-primary hover:bg-primary/5 transition-colors"
-          >
-            Ver kits completos
-          </a>
-        </div>
-      </div>
+      </section>
     </div>
   </main>
 </SiteLayout>
+
+<style is:inline set:html={estilos} />

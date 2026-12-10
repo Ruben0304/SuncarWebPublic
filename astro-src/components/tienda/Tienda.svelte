@@ -14,6 +14,7 @@
   import CatalogoZona from "./CatalogoZona.svelte";
   import EscenaCasa from "./EscenaCasa.svelte";
   import FichaProducto from "./FichaProducto.svelte";
+  import PromoProvincias from "./PromoProvincias.svelte";
   import { useCatalogoWeb } from "./catalogo.svelte";
   import { useCompradosJuntos } from "./compradosJuntos.svelte";
   import { hidratarProvincia, provinciaTienda, useProvinciasConOferta } from "./provincia.svelte";
@@ -185,6 +186,7 @@
   {/if}
   <section class="relative h-[100svh] min-h-[520px] overflow-hidden">
     <EscenaCasa onelegir={abrirZona} />
+    <PromoProvincias {provincia} {provincias} onprovincia={(codigo) => provinciaTienda.set(codigo)} />
   </section>
 </main>
 
