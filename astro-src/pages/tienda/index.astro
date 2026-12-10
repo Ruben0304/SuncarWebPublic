@@ -3,12 +3,6 @@ import SiteLayout from "~/layouts/SiteLayout.astro";
 import { obtenerContacto } from "@/lib/contacto";
 import { imageSrcset, optimizedImage } from "@/lib/image";
 import MapaDepot from "~/components/tienda/MapaDepot.svelte";
-import { ICONOS } from "~/components/tienda/iconos";
-import { imagenResponsive } from "~/lib/imagenes";
-import { getBackendUrl } from "@/lib/backend-url";
-import { memo } from "@/lib/memo";
-import { ZONAS, productosDeZona } from "@/components/tienda/zonas";
-import type { ArticuloTienda } from "@/types/tienda";
 
 // "Tienda Física" del menú: Suncar Depot. Aún no abre, así que anuncia dónde
 // está y qué habrá, con aviso por WhatsApp; más adelante mostrará su stock.
@@ -30,29 +24,18 @@ const datos = [
 const TIENDA = { lat: 23.112694, lng: -82.422444 };
 const COMO_LLEGAR = `https://www.google.com/maps/search/?api=1&query=${TIENDA.lat},${TIENDA.lng}`;
 
-// Las categorías son las de la tienda online; cada una muestra la foto de un
-// artículo real del catálogo. Si el catálogo no responde, sale el icono.
-const catalogo = await memo<ArticuloTienda[] | null>("depot:catalogo", 10 * 60 * 1000, async () => {
-  try {
-    const r = await fetch(`${getBackendUrl()}/api/productos/catalogo-web?limit=200`, { signal: AbortSignal.timeout(4000) });
-    if (!r.ok) return null;
-    const d = await r.json();
-    return d.success && Array.isArray(d.data) ? d.data : null;
-  } catch {
-    return null;
-  }
-});
-
-// Electrodomésticos no va: la tienda física no los vende.
-const categorias = ZONAS.filter((zona) => zona.id !== "electrodomesticos").map((zona) => {
-  const ejemplo = productosDeZona(zona, catalogo ?? []).find((p) => p.foto);
-  return {
-    nombre: zona.nombre,
-    Icono: ICONOS[zona.id],
-    foto: ejemplo?.foto ? imagenResponsive(ejemplo.foto, [96, 192]) : null,
-    modelo: ejemplo?.modelo ?? "",
-  };
-});
+// Cada categoría muestra siempre la misma foto, guardada en /public (no se pide al catálogo): así no
+// cambia ni desaparece si ese material se deshabilita. Salen de los materiales de la tienda online:
+// paneles ZY600M10NHB-144, inversor 10006, batería FLA 48171, breaker 6666666018,
+// cable 1Z2Z2-K 1x10.0mm2 B y conector MC4 6429000100.
+const categorias = [
+  { nombre: "Paneles solares", modelo: "Panel Suncar 600 W bifacial", foto: "/images/depot/cat-paneles.webp" },
+  { nombre: "Inversores", modelo: "Felicity 5 kW off grid", foto: "/images/depot/cat-inversor.webp" },
+  { nombre: "Baterías", modelo: "Felicity 8,75 kWh", foto: "/images/depot/cat-baterias.webp" },
+  { nombre: "Protecciones", modelo: "Breaker 63 A 2P", foto: "/images/depot/cat-protecciones.webp" },
+  { nombre: "Cableado", modelo: "Cable solar negro 10 mm²", foto: "/images/depot/cat-cableado.webp" },
+  { nombre: "Material vario", modelo: "Conector hembra MC4", foto: "/images/depot/cat-material.webp" },
+];
 
 // Salen de la tienda en dos direcciones: unas hacia la izquierda y otras hacia la derecha.
 const porLado = Math.ceil(categorias.length / 2);
@@ -209,21 +192,15 @@ const reels = [
           <div class="depot-flujo">
             {lados.map((lado) => (
               <ul class="depot-lado" aria-label="Categorías de productos">
-                {lado.items.map(({ nombre, Icono, foto, modelo }, i) => (
+                {lado.items.map(({ nombre, foto, modelo }, i) => (
                   <li
                     class="depot-carta flex items-center gap-2.5 rounded-2xl border border-[#012928]/10 bg-white/95 p-1.5 pr-3 shadow-[0_18px_40px_-26px_rgba(1,41,40,0.6)]"
                     style={`--i:${i};--dir:${lado.dir};--fase:${lado.fase}`}
                   >
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#012928]/[0.06] text-[#012928]">
-                      {foto ? (
-                        <img src={foto.src} srcset={foto.srcset} sizes="44px" alt="" width="44" height="44" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-                      ) : (
-                        <Icono class="h-5 w-5" aria-hidden="true" />
-                      )}
-                    </span>
+                    <img src={foto} alt="" width="44" height="44" loading="lazy" decoding="async" class="h-11 w-11 shrink-0 rounded-xl bg-white object-contain ring-1 ring-[#012928]/10" />
                     <span class="min-w-0">
                       <span class="block truncate text-[13px] font-bold leading-tight text-[#012928]">{nombre}</span>
-                      {modelo && <span class="block truncate text-[11px] leading-tight text-[#012928]/55">{modelo}</span>}
+                      <span class="block truncate text-[11px] leading-tight text-[#012928]/55">{modelo}</span>
                     </span>
                   </li>
                 ))}

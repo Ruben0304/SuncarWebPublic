@@ -13,6 +13,7 @@
   import TrendingDown from "lucide-svelte/icons/trending-down";
   import Zap from "lucide-svelte/icons/zap";
   import { abrirCarrito, carrito } from "~/lib/cart.svelte";
+  import { colorMarca } from "./marca";
   import { useContacto } from "~/lib/contacto.svelte";
   import { imagenResponsive } from "~/lib/imagenes";
   import TarjetaProducto from "./TarjetaProducto.svelte";
@@ -112,7 +113,7 @@
   }
 
   const BADGE =
-    "inline-flex items-center rounded-full border border-transparent px-2 py-0.5 text-[10px] font-semibold text-white md:text-xs";
+    "inline-flex items-center rounded-full border border-transparent px-2 py-0.5 text-[10px] font-semibold md:text-xs";
   const FILA_SPEC = "flex items-center justify-between border-b border-slate-100 py-2 md:py-2.5";
   const OPCION_VOLUMEN =
     "inline-flex h-auto items-center justify-between gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors md:py-2.5";
@@ -158,9 +159,9 @@
       <div class="min-w-0 flex-1">
         <p class="text-base font-bold text-gray-900 md:text-xl">Detalles del Producto</p>
         <div class="mt-0.5 flex items-center gap-1.5">
-          <span class={`${BADGE} bg-primary`}>{producto.categoria}</span>
+          <span class={`${BADGE} bg-primary text-white`}>{producto.categoria}</span>
           {#if producto.marca_nombre}
-            <span class={`${BADGE} bg-blue-600`}>{producto.marca_nombre}</span>
+            <span class={`${BADGE} ${colorMarca(producto.marca_nombre, "bg-blue-600 text-white")}`}>{producto.marca_nombre}</span>
           {/if}
         </div>
       </div>
