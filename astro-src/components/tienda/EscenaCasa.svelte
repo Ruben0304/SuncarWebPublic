@@ -13,12 +13,12 @@
 <Escena
   diseno={DISENO_MOVIL}
   prefijo="vertical"
-  class={`${s.soloVertical} absolute inset-x-1 bottom-[2svh] top-20`}
+  class={`${s.soloVertical} absolute inset-x-1 bottom-[2svh] top-40`}
   {onelegir}
 />
 <Escena
   diseno={DISENO_ESCRITORIO}
   prefijo="horizontal"
-  class={`${s.soloHorizontal} absolute inset-x-6 bottom-6 top-20 lg:top-24`}
+  class={`${s.soloHorizontal} absolute inset-x-6 bottom-6 top-36 lg:top-40`}
   {onelegir}
 />

@@ -5,6 +5,7 @@
   import Zap from "lucide-svelte/icons/zap";
   import { carrito } from "~/lib/cart.svelte";
   import { imagenResponsive } from "~/lib/imagenes";
+  import { colorMarca } from "./marca";
   import { urlProducto } from "@/lib/tienda/url-producto";
   import { formatearPrecio } from "@/lib/ofertas/ofertas-publicas";
   import t from "./tienda.module.css";
@@ -86,7 +87,7 @@
 
   <div class={`flex flex-1 flex-col ${compacta ? "p-3" : "p-4"}`}>
     {#if producto.marca_nombre}
-      <span class="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <span class={`mb-1 inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider ${colorMarca(producto.marca_nombre, "bg-slate-100 text-slate-500")}`}>
         {producto.marca_nombre}
       </span>
     {/if}

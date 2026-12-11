@@ -6,8 +6,11 @@
   import { cn } from "@/lib/utils";
   import { imageSrcset, optimizedImage } from "@/lib/image";
 
-  type DropdownItem = { name: string; href: string; badge?: string; badgeVariant?: "default" | "ia" };
-  type NavItem = { name: string; href: string; matchHrefs?: string[]; dropdown?: DropdownItem[] };
+  /** La insignia «Nuevo» es la misma en la barra, en el desplegable y en el móvil. */
+  const PILDORA_NUEVO = "rounded-full bg-[#AFEB17] px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none text-[#012928]";
+
+  type DropdownItem = { name: string; href: string; badge?: string; badgeVariant?: "default" | "ia" | "nuevo" };
+  type NavItem = { name: string; href: string; matchHrefs?: string[]; nuevo?: boolean; dropdown?: DropdownItem[] };
 
   const navItems: NavItem[] = [
     { name: "Inicio", href: "/" },
@@ -26,9 +29,11 @@
       name: "Suncar Ventas",
       href: "/productos",
       matchHrefs: ["/productos", "/tienda"],
+      // Suncar Depot: quitar «nuevo» (aquí, abajo y el aviso del móvil) cuando deje de serlo.
+      nuevo: true,
       dropdown: [
         { name: "Productos Online", href: "/productos" },
-        { name: "Tienda Física", href: "/tienda", badge: "Pronto" },
+        { name: "Tienda Física", href: "/tienda", badge: "Nuevo", badgeVariant: "nuevo" },
       ],
     },
     {
@@ -177,6 +182,9 @@
                     onblur={scheduleHoverReset}
                   >
                     <span class="relative z-10">{item.name}</span>
+                    {#if item.nuevo}
+                      <span class={cn("absolute -top-2 right-0 lg:static", PILDORA_NUEVO)}>Nuevo</span>
+                    {/if}
                     <ChevronDown class={cn("w-4 h-4 transition-transform duration-300", showDropdown && "rotate-180")} />
                     <span
                       aria-hidden="true"
@@ -203,8 +211,9 @@
                             {#if sub.badge}
                               <span
                                 class={cn(
-                                  "inline-flex items-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold",
-                                  sub.badgeVariant === "ia" ? "bg-[#0A052D] text-[#AFEB17]" : "bg-primary text-white",
+                                  sub.badgeVariant === "nuevo"
+                                    ? PILDORA_NUEVO
+                                    : cn("inline-flex items-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold", sub.badgeVariant === "ia" ? "bg-[#0A052D] text-[#AFEB17]" : "bg-primary text-white"),
                                 )}
                               >
                                 {sub.badge}
@@ -244,6 +253,17 @@
             {/each}
           </div>
 
+          {#if !isOpen && pathname !== "/tienda"}
+            <a
+              href="/tienda"
+              class="ml-auto mr-1 flex items-center gap-1.5 rounded-full bg-[#012928] py-1 pl-1 pr-2.5 text-[11px] font-semibold text-white md:hidden"
+              aria-label="Nuevo: Suncar Depot, nuestra tienda física"
+            >
+              <span class={PILDORA_NUEVO}>Nuevo</span>
+              Tienda
+            </a>
+          {/if}
+
           <button
             onclick={() => (isOpen ? closeMobileMenu() : (isOpen = true))}
             class="md:hidden p-2 text-gray-700 hover:text-primary transition-colors"
@@ -275,7 +295,12 @@
                           : "text-gray-700 hover:text-primary hover:bg-white/60",
                       )}
                     >
-                      <span>{item.name}</span>
+                      <span class="flex items-center gap-2">
+                        {item.name}
+                        {#if item.nuevo}
+                          <span class={PILDORA_NUEVO}>Nuevo</span>
+                        {/if}
+                      </span>
                       <ChevronDown class={cn("w-4 h-4 transition-transform duration-300", expanded && "rotate-180")} />
                     </button>
                     {#if expanded}
@@ -295,8 +320,9 @@
                             {#if sub.badge}
                               <span
                                 class={cn(
-                                  "inline-flex items-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold",
-                                  sub.badgeVariant === "ia" ? "bg-[#0A052D] text-[#AFEB17]" : "bg-primary text-white",
+                                  sub.badgeVariant === "nuevo"
+                                    ? PILDORA_NUEVO
+                                    : cn("inline-flex items-center rounded-md px-2.5 py-0.5 text-[10px] font-semibold", sub.badgeVariant === "ia" ? "bg-[#0A052D] text-[#AFEB17]" : "bg-primary text-white"),
                                 )}
                               >
                                 {sub.badge}
