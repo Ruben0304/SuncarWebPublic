@@ -1,0 +1,442 @@
+---
+/**
+ * Convocatoria al Consejo de Dirección Nacional (12-dic-2026), con el mismo diseño
+ * que la invitación de la fiesta (Invitacion.astro), que no se toca.
+ *
+ * Diferencia de entrada: el sobre espera un toque. La carta asoma por arriba con el
+ * logo; al tocarla sale, el sobre se funde con la hoja mientras sube y el texto se
+ * escribe después, así que no hay una hoja vacía ni un salto entre una vista y otra.
+ * Todo en CSS; el único script añade una clase al primer toque.
+ */
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Escribe, { type Letra } from "./Escribe.astro";
+
+// Turno de cada letra, seguido de un bloque al siguiente.
+let turno = 0;
+const linea = (texto: string) => {
+  const palabras: Letra[][] = texto.split(" ").map((palabra) => {
+    const letras = [...palabra].map((c) => ({ c, i: turno++ }));
+    turno++;
+    return letras;
+  });
+  return { texto, palabras };
+};
+const pausa = () => (turno += 6);
+
+const titulo = ["Convocatoria al", "Consejo de Dirección", "Nacional"].map(linea);
+const raya1 = pausa();
+const mensaje = [
+  "Se convoca a los miembros",
+  "del Consejo de Dirección",
+  "a analizar las deficiencias",
+  "de cada área y definir",
+  "las prioridades y el plan",
+  "de trabajo del próximo año.",
+].map(linea);
+pausa();
+const lema = linea("Compromiso y acción");
+const raya2 = pausa();
+const fecha = ["Sábado", "12 diciembre 2026", "9:30 a. m. – 2:00 p. m."].map(linea);
+const raya3 = pausa();
+const lugar = ["UEB de Eventos", "y Convenciones"].map(linea);
+const direccion = ["Salón de Reuniones · ICE", "Calle 3ra No. 402 entre 4 y 6 ·", "Miramar, Playa, La Habana"].map(linea);
+const fin = turno;
+
+// Respuestas por WhatsApp. El nombre lo escribe quien responde.
+const whatsapp = (mensajeWa: string) => `https://wa.me/5363407273?text=${encodeURIComponent(mensajeWa)}`;
+const consejo = "al Consejo de Dirección Nacional del sábado 12 de diciembre";
+const confirmo = whatsapp(`Hola, confirmo mi asistencia ${consejo}.\nMi nombre es: `);
+const noPuedo = whatsapp(`Hola, no podré asistir ${consejo}.\nMi nombre es: `);
+---
+
+<BaseLayout
+  title="Convocatoria al Consejo de Dirección Nacional | Suncar"
+  fullTitle
+  description="Sábado 12 de diciembre de 2026, de 9:30 a. m. a 2:00 p. m. · UEB de Eventos y Convenciones (ICE), Miramar."
+  noindex
+>
+  <main class="invitacion">
+    <button type="button" class="entrada" aria-label="Abrir invitación">
+      <span class="sobre">
+        <span class="fondo"></span>
+        <span class="carta"><img src="/images/invitaciones/logo.png" width="322" height="244" alt="" /></span>
+        <span class="frente"></span>
+        <span class="solapa"></span>
+        <span class="toca"><i>Toca para abrir</i></span>
+      </span>
+    </button>
+
+    <div class="hoja">
+      <img class="logo" src="/images/invitaciones/logo.png" width="322" height="244" alt="Suncar, energía que transforma" />
+
+      <h1>{titulo.map((l) => <Escribe {...l} />)}</h1>
+      <hr style={`--i:${raya1}`} />
+
+      <p class="mensaje">{mensaje.map((l) => <Escribe {...l} />)}</p>
+      <p class="lema"><Escribe {...lema} /></p>
+      <hr style={`--i:${raya2}`} />
+
+      <p class="fecha">
+        <time datetime="2026-12-12T09:30">{fecha.map((l) => <Escribe {...l} />)}</time>
+      </p>
+      <hr style={`--i:${raya3}`} />
+
+      <p class="lugar">{lugar.map((l) => <Escribe {...l} />)}</p>
+      <address>{direccion.map((l) => <Escribe {...l} />)}</address>
+
+      <div class="respuesta" style={`--i:${fin}`}>
+        <a class="confirmar" href={confirmo}>Confirmo mi asistencia</a>
+        <a class="no-puedo" href={noPuedo}>No puedo asistir</a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // El toque abre el sobre; a partir de ahí todo sigue solo.
+  const pagina = document.querySelector(".invitacion");
+  pagina?.addEventListener("click", () => pagina.classList.add("abierta"), { once: true });
+</script>
+
+<style>
+  @font-face {
+    font-family: "Poppins invitacion";
+    src: url("/fonts/Poppins-Regular-latin.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Poppins invitacion";
+    src: url("/fonts/Poppins-Bold-latin.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  .invitacion {
+    /* Ancho de la hoja blanca; todo lo demás se mide en centésimas de él (--u). */
+    --hoja: min(100vw - 40px, 400px);
+    --u: calc(var(--hoja) / 100);
+    --verde: #052a28;
+    --lima: #b0d235;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* Cuándo empieza a escribirse (tras el toque, con el sobre ya fundiéndose) y cuánto por letra. */
+    --inicio: 0.9s;
+    --letra: 16ms;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--verde);
+    color: #000;
+    font-family: "Poppins invitacion", system-ui, sans-serif;
+    text-align: center;
+  }
+
+  /* Las líneas del diseño, a cada lado de la hoja. */
+  .invitacion::before,
+  .invitacion::after {
+    content: "";
+    flex: 1 1 0;
+    max-width: calc(var(--hoja) / 3);
+    min-width: 20px;
+    background-repeat: repeat-y;
+    background-size: max(100%, 64px) auto;
+  }
+  .invitacion::before {
+    background-image: url("/images/invitaciones/lineas-izq.webp");
+    background-position: top right;
+  }
+  .invitacion::after {
+    background-image: url("/images/invitaciones/lineas-der.webp");
+    background-position: top left;
+  }
+
+  /* Hasta el toque, todo lo que se anima en la hoja espera en su primer fotograma. */
+  .invitacion:not(.abierta) .hoja :global(*) {
+    animation-play-state: paused;
+  }
+
+  .hoja {
+    flex: 0 0 var(--hoja);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--u) * 6) 0;
+    background: #fff;
+    line-height: 1.22;
+  }
+
+  .logo {
+    width: calc(var(--u) * 40);
+    height: auto;
+    animation: aparecer 0.5s var(--ease-out) 0.6s both;
+  }
+
+  h1 {
+    margin: calc(var(--u) * 4) 0 0;
+    font-size: calc(var(--u) * 6);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .invitacion :global(.linea) {
+    display: block;
+  }
+  .invitacion :global(.palabra) {
+    white-space: nowrap;
+  }
+  .invitacion :global(.letra) {
+    animation: aparecer 0.12s var(--ease-out) calc(var(--inicio) + var(--i) * var(--letra)) both;
+  }
+
+  hr {
+    width: 90%;
+    height: max(3px, calc(var(--u) * 1.1));
+    margin: calc(var(--u) * 3) 0 0;
+    border: 0;
+    border-radius: 99px;
+    background: var(--lima);
+    animation: trazar 0.3s var(--ease-out) calc(var(--inicio) + var(--i) * var(--letra)) both;
+  }
+
+  p {
+    margin: 0;
+  }
+  .mensaje {
+    margin-top: calc(var(--u) * 6);
+    font-size: calc(var(--u) * 6);
+  }
+  .lema {
+    margin: calc(var(--u) * 5) 0 calc(var(--u) * 2);
+    font-size: calc(var(--u) * 6.6);
+  }
+
+  .fecha {
+    margin: calc(var(--u) * 5) 0 calc(var(--u) * 2);
+    font-size: calc(var(--u) * 8.4);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .lugar {
+    margin-top: calc(var(--u) * 4);
+    font-size: calc(var(--u) * 8);
+    font-weight: 700;
+  }
+  address {
+    font-size: calc(var(--u) * 5.8);
+    font-style: normal;
+  }
+
+  /* Los botones no se pueden tocar hasta que aparecen (visibility). */
+  .respuesta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90%;
+    margin-top: calc(var(--u) * 6);
+    animation: subir 0.4s var(--ease-out) calc(var(--inicio) + var(--i) * var(--letra)) both;
+  }
+  .confirmar {
+    width: 100%;
+    padding: calc(var(--u) * 4.5) 8px;
+    border-radius: 99px;
+    background: var(--lima);
+    color: var(--verde);
+    font-size: calc(var(--u) * 6.2);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(5, 42, 40, 0.28);
+    transition: transform 140ms var(--ease-out);
+    animation: llamar 1.4s var(--ease-out) calc(var(--inicio) + var(--i) * var(--letra) + 0.5s) 2;
+  }
+  .confirmar:active {
+    transform: scale(0.97);
+  }
+  .no-puedo {
+    margin-top: 4px;
+    padding: 10px 16px;
+    color: #4b5b5a;
+    font-size: max(12px, calc(var(--u) * 3.8));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---- El sobre: cerrado, con la carta asomando, esperando el toque ---- */
+  .entrada {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--verde);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    will-change: opacity;
+  }
+  /* Al tocar, el sobre se funde con la hoja mientras la carta aún sube. */
+  .abierta .entrada {
+    animation: retirar 0.5s ease-out 0.35s both;
+    pointer-events: none;
+  }
+  .sobre {
+    --w: min(78vw, 320px);
+    position: relative;
+    display: block;
+    width: var(--w);
+    height: calc(var(--w) * 0.66);
+    margin-top: calc(var(--w) * 0.2);
+    perspective: 900px;
+    animation: llegar 0.45s var(--ease-out) both;
+  }
+  .sobre > * {
+    position: absolute;
+  }
+  .fondo,
+  .frente,
+  .solapa {
+    inset: 0;
+    border-radius: 8px;
+  }
+  .fondo {
+    background: #0b3b37;
+  }
+  .carta {
+    z-index: 2;
+    inset: 6% 6% 8%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 7%;
+    border-radius: 6px;
+    background: #fff;
+    transform: translateY(-38%);
+    will-change: transform;
+    animation: asomar 2.6s ease-in-out infinite;
+  }
+  /* Al tocar, el balanceo se congela (sin tirón) y la carta sube. */
+  .abierta .carta {
+    animation:
+      asomar 2.6s ease-in-out infinite,
+      sacar 0.7s var(--ease-out) 0.05s both;
+    animation-play-state: paused, running;
+  }
+  .carta img {
+    width: 40%;
+    height: auto;
+  }
+  /* Delantera: tres piezas en un solo recorte (laterales y base). */
+  .frente {
+    z-index: 3;
+    background: linear-gradient(#175a52, #11463f);
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  }
+  /* La solapa ya está abierta, detrás de la carta. */
+  .solapa {
+    z-index: 1;
+    bottom: 36%;
+    background: #1d6a60;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transform: rotateX(180deg);
+  }
+  .toca {
+    top: calc(100% + 26px);
+    left: 0;
+    right: 0;
+    color: var(--lima);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s;
+  }
+  .toca i {
+    display: block;
+    font-style: normal;
+    animation: latido 1.6s ease-in-out infinite;
+  }
+  .abierta .toca {
+    opacity: 0;
+  }
+
+  /* ---- Movimientos ---- */
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes trazar {
+    from {
+      transform: scaleX(0.1);
+      opacity: 0;
+    }
+  }
+  @keyframes subir {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes llamar {
+    0% {
+      box-shadow: 0 0 0 0 rgba(176, 210, 53, 0.8);
+    }
+    100% {
+      box-shadow: 0 0 0 14px rgba(176, 210, 53, 0);
+    }
+  }
+  @keyframes llegar {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+  }
+  @keyframes asomar {
+    50% {
+      translate: 0 -3%;
+    }
+  }
+  @keyframes latido {
+    50% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes sacar {
+    from {
+      transform: translateY(-38%);
+    }
+    to {
+      transform: translateY(-100%) scale(1.08);
+    }
+  }
+  @keyframes retirar {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* Menos movimiento: sin sobre ni escritura, un fundido. */
+  @media (prefers-reduced-motion: reduce) {
+    .entrada {
+      display: none;
+    }
+    .logo,
+    hr,
+    .respuesta,
+    .confirmar,
+    .invitacion :global(.letra) {
+      animation: none;
+    }
+    .hoja {
+      animation: aparecer 0.4s ease both;
+    }
+  }
+</style>
