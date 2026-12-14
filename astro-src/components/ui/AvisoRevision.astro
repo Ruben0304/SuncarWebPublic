@@ -1,0 +1,21 @@
+---
+// Lo que se ve en /ofertas y /productos mientras el catálogo está en revisión.
+import { obtenerContacto } from "@/lib/contacto";
+
+const contacto = await obtenerContacto();
+const whatsapp = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent("Hola, quisiera información sobre sus ofertas.")}`;
+---
+
+<main class="flex min-h-[80svh] items-center justify-center bg-[#F2F2EF] px-4 pb-20 pt-32">
+  <div class="max-w-2xl text-center">
+    <img src="/images/logo-icon.webp" alt="" width="64" height="64" class="mx-auto h-16 w-16" />
+    <h1 class="mt-8 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[#012928] sm:text-6xl">Estamos reevaluando nuestras ofertas</h1>
+    <p class="mx-auto mt-6 max-w-lg text-lg leading-relaxed text-[#012928]/65">
+      Queremos darte un mejor servicio. Mientras tanto, escríbenos y te atendemos, o visítanos en Suncar Depot.
+    </p>
+    <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href="/tienda" class="w-full rounded-full bg-[#012928] px-8 py-3.5 font-semibold text-white transition-transform duration-150 active:scale-[0.97] sm:w-auto">Visitar Suncar Depot</a>
+      <a href={whatsapp} target="_blank" rel="noopener noreferrer" class="w-full rounded-full border border-[#012928]/25 px-8 py-3.5 font-semibold text-[#012928] transition-colors hover:border-[#012928] sm:w-auto">Preguntar por WhatsApp</a>
+    </div>
+  </div>
+</main>

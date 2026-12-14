@@ -1,5 +1,6 @@
 ---
 import SiteLayout from "~/layouts/SiteLayout.astro";
+import { CATALOGO_EN_REVISION } from "@/lib/catalogo-en-revision";
 import { obtenerOfertaPublica } from "@/lib/ofertas/ofertas-publicas-server";
 import { formatearPrecio } from "@/lib/ofertas/ofertas-publicas";
 import { obtenerContacto } from "@/lib/contacto";
@@ -9,6 +10,9 @@ import { obtenerContacto } from "@/lib/contacto";
 // la página real que falta. "slug" acepta el número de oferta público
 // (OF-20260902-002, el que se comparte) o el id de Mongo: obtenerOfertaPublica
 // ya resuelve ambos.
+// 302 y no 301: es temporal, y una permanente se quedaría en la caché del navegador.
+if (CATALOGO_EN_REVISION) return Astro.redirect("/ofertas", 302);
+
 const { slug } = Astro.params;
 const oferta = slug ? await obtenerOfertaPublica(slug) : null;
 

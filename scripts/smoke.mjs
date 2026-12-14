@@ -55,23 +55,32 @@ console.log("\nSEO de la home");
 
 console.log("\nPáginas dinámicas (kits y productos)");
 {
-  const lista = await (await pedir("/sitemap-ofertas.xml")).text();
-  const kit = lista.match(/\/ofertas\/([A-Za-z0-9-]+)</)?.[1];
-  prueba("sitemap-ofertas.xml lista kits", Boolean(kit));
-  if (kit) {
-    const r = await pedir(`/ofertas/${kit}`);
-    const html = await r.text();
-    prueba(`/ofertas/${kit} 200 con JSON-LD Product`, r.status === 200 && html.includes('"@type":"Product"'));
-    prueba(`/ofertas/${kit} sin React`, !/renderer-url="[^"]*\/client\.(?!svelte)/.test(html));
+  // Con el catálogo en revisión (lib/catalogo-en-revision.ts) no hay fichas ni sitemaps que probar.
+  const enRevision = (await (await pedir("/ofertas")).text()).includes("Estamos reevaluando");
+  if (enRevision) {
+    for (const [ficha, destino] of [["/ofertas/OF-00000000-000", "/ofertas"], ["/productos/abc", "/productos"]]) {
+      const r = await pedir(ficha);
+      prueba(`catálogo en revisión: ${ficha} lleva al aviso`, r.status === 302 && r.headers.get("location") === destino, `HTTP ${r.status}`);
+    }
+  } else {
+    const lista = await (await pedir("/sitemap-ofertas.xml")).text();
+    const kit = lista.match(/\/ofertas\/([A-Za-z0-9-]+)</)?.[1];
+    prueba("sitemap-ofertas.xml lista kits", Boolean(kit));
+    if (kit) {
+      const r = await pedir(`/ofertas/${kit}`);
+      const html = await r.text();
+      prueba(`/ofertas/${kit} 200 con JSON-LD Product`, r.status === 200 && html.includes('"@type":"Product"'));
+      prueba(`/ofertas/${kit} sin React`, !/renderer-url="[^"]*\/client\.(?!svelte)/.test(html));
+    }
+    const prods = await (await pedir("/sitemap-productos.xml")).text();
+    const prod = prods.match(/\/productos\/([^<\s]+)</)?.[1];
+    prueba("sitemap-productos.xml lista productos", Boolean(prod));
+    if (prod) {
+      const r = await pedir(`/productos/${prod}`);
+      prueba(`/productos/${decodeURIComponent(prod)} responde 200`, r.status === 200, `HTTP ${r.status}`);
+    }
+    prueba("ruta inexistente da 404", (await pedir("/ofertas/OF-00000000-000")).status === 404);
   }
-  const prods = await (await pedir("/sitemap-productos.xml")).text();
-  const prod = prods.match(/\/productos\/([^<\s]+)</)?.[1];
-  prueba("sitemap-productos.xml lista productos", Boolean(prod));
-  if (prod) {
-    const r = await pedir(`/productos/${prod}`);
-    prueba(`/productos/${decodeURIComponent(prod)} responde 200`, r.status === 200, `HTTP ${r.status}`);
-  }
-  prueba("ruta inexistente da 404", (await pedir("/ofertas/OF-00000000-000")).status === 404);
   prueba("/robots.txt", (await pedir("/robots.txt")).status === 200);
 }
 

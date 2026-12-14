@@ -1,3 +1,4 @@
+import { CATALOGO_EN_REVISION } from "@/lib/catalogo-en-revision";
 import { obtenerOfertasPublicas } from "@/lib/ofertas/ofertas-publicas-server";
 
 // Las páginas de kit (/ofertas/[slug]) son dinámicas: no existen como
@@ -6,7 +7,7 @@ import { obtenerOfertasPublicas } from "@/lib/ofertas/ofertas-publicas-server";
 // catálogo real — a diferencia del public/sitemap.xml estático, que lista
 // las páginas fijas del sitio pero no puede saber qué kits hay hoy.
 export async function GET() {
-  const kits = (await obtenerOfertasPublicas()) ?? [];
+  const kits = CATALOGO_EN_REVISION ? [] : ((await obtenerOfertasPublicas()) ?? []);
 
   const urls = kits
     .filter((kit) => kit.id)

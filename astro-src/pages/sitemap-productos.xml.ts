@@ -1,10 +1,11 @@
+import { CATALOGO_EN_REVISION } from "@/lib/catalogo-en-revision";
 import { urlProducto } from "@/lib/tienda/url-producto";
 import { obtenerCatalogoWebPublico } from "@/lib/tienda/catalogo-publico-server";
 
 // Mismo motivo que sitemap-ofertas.xml.ts: /productos/[id] es dinámica y
 // @astrojs/sitemap no puede descubrirla sola.
 export async function GET() {
-  const productos = await obtenerCatalogoWebPublico();
+  const productos = CATALOGO_EN_REVISION ? [] : await obtenerCatalogoWebPublico();
 
   const urls = productos
     .map((p) => `<url><loc>https://suncarsrl.com${urlProducto(p.id)}</loc></url>`)

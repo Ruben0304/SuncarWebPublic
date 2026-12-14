@@ -1,9 +1,13 @@
 ---
 import SiteLayout from "~/layouts/SiteLayout.astro";
+import { CATALOGO_EN_REVISION } from "@/lib/catalogo-en-revision";
 import Tienda from "~/components/tienda/Tienda.svelte";
 import { obtenerOfertasPublicas } from "@/lib/ofertas/ofertas-publicas-server";
 import { obtenerArticuloTiendaPublico } from "@/lib/tienda/catalogo-publico-server";
 import { formatearPrecio } from "@/lib/ofertas/ofertas-publicas";
+
+// 302 y no 301: es temporal, y una permanente se quedaría en la caché del navegador.
+if (CATALOGO_EN_REVISION) return Astro.redirect("/productos", 302);
 
 const { id } = Astro.params;
 const producto = id ? await obtenerArticuloTiendaPublico(id) : null;
