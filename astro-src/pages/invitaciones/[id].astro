@@ -1,0 +1,123 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { pedirBackend } from "~/server/proxy";
+
+interface Invitacion {
+  titulo: string;
+  invitado: string;
+  mensaje: string;
+  fecha: string;
+  hora: string;
+  lugar: string;
+  direccion: string;
+  whatsapp: string;
+}
+
+const { id } = Astro.params;
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+
+let invitacion: Invitacion | undefined;
+let estado = 404;
+if (id && /^[0-9a-f]{32}$/.test(id)) {
+  try {
+    const respuesta = await pedirBackend(`/api/marketing/invitaciones/publica/${id}`);
+    if (respuesta.ok) invitacion = (respuesta.datos as { data?: Invitacion } | undefined)?.data;
+    if (!invitacion && respuesta.status !== 404) estado = 503;
+  } catch {
+    estado = 503;
+  }
+}
+if (!invitacion) Astro.response.status = estado;
+
+const fecha = invitacion && new Intl.DateTimeFormat("es-CU", {
+  dateStyle: "full",
+  timeZone: "UTC",
+}).format(new Date(`${invitacion.fecha}T00:00:00Z`));
+const confirmar = invitacion?.whatsapp && `https://wa.me/${invitacion.whatsapp}?text=${encodeURIComponent(
+  `Hola, confirmo mi asistencia a «${invitacion.titulo}».\nMi nombre es: `,
+)}`;
+---
+
+<BaseLayout
+  title="Invitación de SunCar"
+  description="Abre el enlace para ver tu invitación de SunCar."
+  noindex
+>
+  <main class="invitacion">
+    <article class="tarjeta">
+      <img src="/images/invitaciones/logo.png" width="322" height="244" alt="SunCar" class="logo" />
+      {invitacion ? (
+        <>
+          <h1>{invitacion.titulo}</h1>
+          {invitacion.invitado && <p class="invitado">Para {invitacion.invitado}</p>}
+          <p class="mensaje">{invitacion.mensaje}</p>
+          <dl class="detalles">
+            <div>
+              <dt>Fecha y hora</dt>
+              <dd><time datetime={invitacion.hora ? `${invitacion.fecha}T${invitacion.hora}` : invitacion.fecha}>{fecha}{invitacion.hora && ` · ${invitacion.hora}`}</time></dd>
+            </div>
+            {(invitacion.lugar || invitacion.direccion) && (
+              <div>
+                <dt>Lugar</dt>
+                <dd>{invitacion.lugar}{invitacion.lugar && invitacion.direccion && <br />}{invitacion.direccion}</dd>
+              </div>
+            )}
+          </dl>
+          {confirmar && <a class="confirmar" href={confirmar} rel="noreferrer">Confirmar por WhatsApp</a>}
+        </>
+      ) : (
+        <>
+          <h1>Invitación no disponible</h1>
+          <p class="mensaje">{estado === 503 ? "Vuelve a abrir el enlace en unos minutos." : "Pídele el enlace vigente a quien te envió la invitación."}</p>
+        </>
+      )}
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .invitacion {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 5vw, 4rem);
+    background: #012928 url("/images/invitaciones/lineas-der.webp") right top / clamp(5rem, 16vw, 14rem) auto repeat-y;
+    color: #012928;
+  }
+  .tarjeta {
+    width: min(100%, 40rem);
+    padding: clamp(1.5rem, 6vw, 4rem);
+    border-radius: 1.5rem;
+    border-top: 0.375rem solid #afeb17;
+    background: #f9faf5;
+    box-shadow: 0 1rem 3rem #001a18a0;
+    overflow-wrap: anywhere;
+  }
+  .logo { width: 7.25rem; height: auto; display: block; margin-bottom: 1.5rem; }
+  h1 { font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.03; }
+  .invitado { margin-top: 0.875rem; font-weight: 700; }
+  .mensaje { margin-top: 1.25rem; white-space: pre-wrap; font-size: 1.125rem; line-height: 1.6; }
+  .detalles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 1.75rem;
+    border-top: 1px solid #cbd8cc;
+    padding-top: 1.25rem;
+  }
+  dt { color: #375c57; font-size: 0.875rem; margin-bottom: 0.25rem; }
+  dd { font-weight: 600; }
+  .confirmar {
+    display: inline-flex;
+    margin-top: 1.75rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.75rem;
+    background: #afeb17;
+    color: #012928;
+    font-weight: 700;
+  }
+  .confirmar:hover { text-decoration: underline; }
+  .confirmar:focus-visible { outline: 2px solid #012928; outline-offset: 3px; }
+</style>

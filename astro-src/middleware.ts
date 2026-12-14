@@ -65,6 +65,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   }
 
   const res = await next();
+  if (res.headers.get("cache-control")?.includes("no-store")) return res;
   if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("text/html")) return res;
 
   const cuerpo = await res.text();
