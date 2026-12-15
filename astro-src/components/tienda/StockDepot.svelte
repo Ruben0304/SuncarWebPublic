@@ -21,7 +21,7 @@
     { id: "baterias", nombre: "Baterías", foto: "/images/depot/cat-baterias.webp", categorias: ["BATERÍAS", "BMS"] },
     { id: "protecciones", nombre: "Protecciones", foto: "/images/depot/cat-gabinete.webp", categorias: ["PROTECCIONES", "GABINETES", "TIERRA"] },
     { id: "cableado", nombre: "Cableado", foto: "/images/depot/cat-cableado.webp", categorias: ["CABLE SOLAR", "CABLES ELECTRICOS", "CABLES LHA", "TERMINALES", "CINTA AISLANTE"] },
-    { id: "hogar", nombre: "Hogar", foto: null, categorias: ["ELECTRODOMÉSTICOS", "EQUIPO DE CLIMA", "CARGADOR ELECTRICO"] },
+    { id: "hogar", nombre: "Hogar", foto: "/images/depot/cat-hogar.webp", categorias: ["ELECTRODOMÉSTICOS", "EQUIPO DE CLIMA", "CARGADOR ELECTRICO"] },
     { id: "accesorios", nombre: "Accesorios", foto: "/images/depot/cat-material.webp", categorias: [] as string[] },
   ];
   const departamentoDe = (a: ArticuloDepot) =>
@@ -108,7 +108,7 @@
                 {#if !d}
                   <LayoutGrid class="h-6 w-6 text-[#012928]" />
                 {:else if d.foto}
-                  <img src={d.foto} alt="" width="80" height="80" class="h-full w-full object-contain p-2.5" />
+                  <img src={d.foto} alt="" width="80" height="80" loading="lazy" decoding="async" class="h-full w-full object-contain p-2.5" />
                 {:else}
                   <Plug class="h-6 w-6 text-[#012928]" />
                 {/if}
