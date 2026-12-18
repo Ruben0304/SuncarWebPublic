@@ -43,7 +43,7 @@
         gestureHandling: "none",
         keyboardShortcuts: false,
         disableDefaultUI: true,
-        zoomControl: true,
+        zoomControl: false,
         clickableIcons: false,
         styles: ESTILO,
       });

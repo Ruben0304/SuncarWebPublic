@@ -2,84 +2,32 @@
 import SiteLayout from "~/layouts/SiteLayout.astro";
 import { obtenerContacto } from "@/lib/contacto";
 import { imageSrcset, optimizedImage } from "@/lib/image";
-import MapaDepot from "~/components/tienda/MapaDepot.svelte";
+import MapaCategorias from "~/components/tienda/MapaCategorias.svelte";
+import StockDepot from "~/components/tienda/StockDepot.svelte";
+import { obtenerStockDepot } from "@/lib/tienda/stock-depot";
+import { CATALOGO_EN_REVISION } from "@/lib/catalogo-en-revision";
+import { DEPOT_HORARIO as HORARIO } from "@/lib/tienda/depot";
 
-// "Tienda Física" del menú: Suncar Depot. Aún no abre, así que anuncia dónde
-// está y qué habrá, con aviso por WhatsApp; más adelante mostrará su stock.
+// "Tienda Física" del menú: Suncar Depot. Dónde está, su horario y lo que hay en existencia.
+// Las categorías que salen del mapa solo se muestran si no hay lista de existencias (tienda sin
+// stock o API caída): con la lista delante sobran.
 // La tienda online es /productos.
-const contacto = await obtenerContacto();
-const mensaje = encodeURIComponent("Hola, quiero enterarme cuando abran Suncar Depot, la tienda de 42 y 21");
+const [contacto, stock] = await Promise.all([obtenerContacto(), obtenerStockDepot()]);
+const mensaje = encodeURIComponent("Hola, quiero preguntar por los productos de Suncar Depot, la tienda de 42 y 21");
 const whatsappLink = `https://wa.me/${contacto.whatsapp}?text=${mensaje}`;
-
-/** Vacío = no se muestra. Una línea por renglón. */
-const HORARIO: string = "Lunes a sábado, de 9:00 a. m. a 6:00 p. m.\nDomingo cerrado";
 
 const datos = [
   { titulo: "Dónde", valor: "Esquina de 42 y 21, Playa, La Habana" },
   ...(HORARIO ? [{ titulo: "Horario", valor: HORARIO }] : []),
-  { titulo: "Apertura", valor: "Muy pronto" },
 ];
-
-// Ubicación exacta de la tienda (la que compartió Fabi desde Google Maps).
-const TIENDA = { lat: 23.112694, lng: -82.422444 };
-const COMO_LLEGAR = `https://www.google.com/maps/search/?api=1&query=${TIENDA.lat},${TIENDA.lng}`;
-
-// Cada categoría muestra siempre la misma foto, guardada en /public (no se pide al catálogo): así no
-// cambia ni desaparece si ese material se deshabilita. Salen de los materiales de la tienda online:
-// paneles ZY600M10NHB-144, inversor 10006, batería FLA 48171, breaker 6666666018,
-// cable 1Z2Z2-K 1x10.0mm2 B y conector MC4 6429000100.
-const categorias = [
-  { nombre: "Paneles solares", modelo: "Panel Suncar 600 W bifacial", foto: "/images/depot/cat-paneles.webp" },
-  { nombre: "Inversores", modelo: "Felicity 5 kW off grid", foto: "/images/depot/cat-inversor.webp" },
-  { nombre: "Baterías", modelo: "Felicity 8,75 kWh", foto: "/images/depot/cat-baterias.webp" },
-  { nombre: "Protecciones", modelo: "Breaker 63 A 2P", foto: "/images/depot/cat-protecciones.webp" },
-  { nombre: "Cableado", modelo: "Cable solar negro 10 mm²", foto: "/images/depot/cat-cableado.webp" },
-  { nombre: "Material vario", modelo: "Conector hembra MC4", foto: "/images/depot/cat-material.webp" },
-];
-
-// Salen de la tienda en dos direcciones: unas hacia la izquierda y otras hacia la derecha.
-const porLado = Math.ceil(categorias.length / 2);
-const lados = [
-  { clase: "izq", dir: -1, fase: 0, items: categorias.filter((_, i) => i % 2 === 0) },
-  { clase: "der", dir: 1, fase: 0.5, items: categorias.filter((_, i) => i % 2 === 1) },
-];
-
-// Un recorrido dura un ciclo entero cuando hay sitio para varias a la vez (pantalla ancha); en
-// pantallas estrechas solo la primera parte del ciclo: sale una, cruza y entonces sale la siguiente.
-const f = 100 / porLado;
-const estilos = `
-.depot-flujo{container-type:inline-size;position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden;--recorrido:calc(50cqw + 6rem);--ciclo:21s}
-.depot-carta{position:absolute;left:50%;top:50%;width:11.75rem;margin:-1.75rem 0 0 -5.875rem;opacity:0;
-  animation:depot-salir-uno var(--ciclo) linear infinite;
-  animation-delay:calc((var(--i) + var(--fase)) * var(--ciclo) / ${porLado} * -1)}
-@keyframes depot-salir{
-  0%{translate:0 0;scale:.4;opacity:0}
-  16%{translate:calc(var(--dir) * var(--recorrido) * .16) 0;scale:1;opacity:1}
-  82%{translate:calc(var(--dir) * var(--recorrido) * .82) 0;scale:1;opacity:1}
-  100%{translate:calc(var(--dir) * var(--recorrido)) 0;scale:1;opacity:0}}
-@keyframes depot-salir-uno{
-  0%{translate:0 0;scale:.4;opacity:0}
-  ${(f * 0.16).toFixed(2)}%{translate:calc(var(--dir) * var(--recorrido) * .16) 0;scale:1;opacity:1}
-  ${(f * 0.82).toFixed(2)}%{translate:calc(var(--dir) * var(--recorrido) * .82) 0;scale:1;opacity:1}
-  ${f.toFixed(2)}%,100%{translate:calc(var(--dir) * var(--recorrido)) 0;scale:1;opacity:0}}
-@media (min-width:1024px){.depot-carta{animation-name:depot-salir}}
-.depot-aro{animation:depot-latido 2.8s ease-out infinite}
-.depot-aro+.depot-aro{animation-delay:1.4s}
-@keyframes depot-latido{from{transform:scale(1);opacity:.85}to{transform:scale(2.2);opacity:0}}
-@media (prefers-reduced-motion:reduce){
-  .depot-aro{animation:none;opacity:0}
-  .depot-flujo{container-type:normal;inset:auto;left:0;right:0;top:1rem;display:flex;gap:.75rem;overflow-x:auto;padding:0 .75rem;pointer-events:auto}
-  .depot-lado{display:contents}
-  .depot-carta{position:static;margin:0;animation:none;opacity:1;flex-shrink:0}}
-`;
 
 // Portadas de los reels de Instagram, guardadas aquí para no incrustar nada de fuera.
 const reels = [
   {
     portada: "/images/depot/reel-adelanto.webp",
     href: "https://www.instagram.com/suncar.srl/reel/DgaWAcSx_7m/",
-    titulo: "Un adelanto",
-    alt: "Suncar Depot: adelanto de la nueva tienda física",
+    titulo: "Conócela",
+    alt: "Suncar Depot, la nueva tienda física",
   },
   {
     portada: "/images/depot/reel-ubicacion.webp",
@@ -92,7 +40,7 @@ const reels = [
 
 <SiteLayout
   title="Suncar Depot, nuestra tienda física"
-  description="Suncar Depot: nuestra primera tienda física de productos fotovoltaicos, en la esquina de 42 y 21, Playa, La Habana. Muy pronto abrimos."
+  description="Suncar Depot: nuestra primera tienda física de productos fotovoltaicos, en la esquina de 42 y 21, Playa, La Habana. Mira lo que hay y sus precios."
   path="/tienda"
   marca="ventas"
 >
@@ -106,7 +54,7 @@ const reels = [
             <span class="underline decoration-[#AFEB17] decoration-[6px] underline-offset-[10px]">Depot</span>
           </h1>
           <p class="mx-auto mt-6 max-w-md text-lg leading-relaxed text-[#012928]/70 lg:mx-0">
-            Los equipos de Suncar Ventas, para verlos de cerca. Estamos dando los últimos toques.
+            Ya abrimos. Ven a ver de cerca los equipos de Suncar Ventas.
           </p>
 
           <dl class="mx-auto mt-8 max-w-md divide-y divide-[#012928]/10 border-y border-[#012928]/10 text-left lg:mx-0">
@@ -119,19 +67,22 @@ const reels = [
           </dl>
 
           <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            {stock.length > 0 ? (
+              <a href="#en-tienda" class="w-full rounded-xl bg-[#012928] px-7 py-3.5 text-center font-semibold text-white transition-transform duration-150 active:scale-[0.97] sm:w-auto">
+                Ver lo que hay
+              </a>
+            ) : !CATALOGO_EN_REVISION && (
+              <a href="/productos" class="w-full rounded-xl bg-[#012928] px-7 py-3.5 text-center font-semibold text-white transition-transform duration-150 active:scale-[0.97] sm:w-auto">
+                Ver productos online
+              </a>
+            )}
             <a
               href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              class="w-full rounded-xl bg-[#012928] px-7 py-3.5 text-center font-semibold text-white transition-transform duration-150 active:scale-[0.97] sm:w-auto"
-            >
-              Avísame cuando abra
-            </a>
-            <a
-              href="/productos"
               class="w-full rounded-xl border border-[#012928]/25 px-7 py-3.5 text-center font-semibold text-[#012928] transition-colors hover:border-[#012928] sm:w-auto"
             >
-              Ver productos online
+              Preguntar por WhatsApp
             </a>
           </div>
         </div>
@@ -166,68 +117,22 @@ const reels = [
         </div>
       </div>
 
+      {stock.length > 0 && (
+        <section class="mt-20 scroll-mt-28 lg:mt-28" aria-labelledby="en-tienda-titulo" id="en-tienda">
+          <StockDepot client:load articulos={stock} whatsapp={contacto.whatsapp} />
+        </section>
+      )}
+
       <section class="mt-20 lg:mt-28" aria-labelledby="encontraras">
         <h2 id="encontraras" class="text-center text-2xl font-bold text-[#012928] sm:text-3xl">
-          Lo que vas a encontrar
+          {stock.length > 0 ? "Cómo llegar" : "Lo que vendemos"}
         </h2>
         <p class="mx-auto mt-3 max-w-md text-center text-[#012928]/65">En la esquina de 42 y 21, Playa.</p>
 
-        <div class="relative mt-8 h-[34rem] overflow-hidden rounded-[2rem] border border-[#012928]/10 shadow-[0_40px_70px_-45px_rgba(1,41,40,0.6)] sm:h-[36rem]">
-          <MapaDepot client:visible lat={TIENDA.lat} lng={TIENDA.lng} nombre="Suncar Depot" />
-
-          <!-- La tienda, en el centro del mapa: grande y con halo para que no se pierda entre las calles. -->
-          <div class="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
-            <span class="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,255,255,0.75)_38%,rgba(255,255,255,0)_70%)]"></span>
-            <span class="relative block h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem]">
-              <span class="depot-aro absolute inset-0 rounded-full border-2 border-[#AFEB17]"></span>
-              <span class="depot-aro absolute inset-0 rounded-full border-2 border-[#AFEB17]"></span>
-              <span class="relative flex h-full w-full items-center justify-center rounded-full border-[3px] border-white bg-[#012928] shadow-[0_18px_36px_-10px_rgba(1,41,40,0.8)]">
-                <img src="/images/logo-icon-white.png" alt="" width="40" height="40" class="h-9 w-9 sm:h-10 sm:w-10" />
-              </span>
-              <span class="absolute bottom-[calc(100%+0.6rem)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#012928] px-3.5 py-1 text-[13px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(1,41,40,0.7)]">Suncar Depot</span>
-            </span>
-          </div>
-
-          <!-- De la tienda salen las categorías, hacia los dos lados. Con movimiento reducido quedan fijas en una fila. -->
-          <div class="depot-flujo">
-            {lados.map((lado) => (
-              <ul class="depot-lado" aria-label="Categorías de productos">
-                {lado.items.map(({ nombre, foto, modelo }, i) => (
-                  <li
-                    class="depot-carta flex items-center gap-2.5 rounded-2xl border border-[#012928]/10 bg-white/95 p-1.5 pr-3 shadow-[0_18px_40px_-26px_rgba(1,41,40,0.6)]"
-                    style={`--i:${i};--dir:${lado.dir};--fase:${lado.fase}`}
-                  >
-                    <img src={foto} alt="" width="44" height="44" loading="lazy" decoding="async" class="h-11 w-11 shrink-0 rounded-xl bg-white object-contain ring-1 ring-[#012928]/10" />
-                    <span class="min-w-0">
-                      <span class="block truncate text-[13px] font-bold leading-tight text-[#012928]">{nombre}</span>
-                      <span class="block truncate text-[11px] leading-tight text-[#012928]/55">{modelo}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-
-          <div class="pointer-events-none absolute inset-x-3 bottom-3 z-30 sm:inset-x-auto sm:bottom-4 sm:left-4">
-            <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-2xl border border-[#012928]/10 bg-white/90 py-2.5 pl-4 pr-2.5 shadow-[0_18px_40px_-26px_rgba(1,41,40,0.55)] backdrop-blur-md">
-              <p class="text-sm font-semibold leading-snug text-[#012928]">
-                Suncar Depot
-                <span class="block font-normal text-[#012928]/60">Esquina de 42 y 21, Playa</span>
-              </p>
-              <a
-                href={COMO_LLEGAR}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="shrink-0 rounded-xl bg-[#012928] px-4 py-2 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.97]"
-              >
-                Cómo llegar
-              </a>
-            </div>
-          </div>
+        <div class="mt-8">
+          <MapaCategorias client:visible categorias={stock.length === 0} />
         </div>
       </section>
     </div>
   </main>
 </SiteLayout>
-
-<style is:inline set:html={estilos} />
