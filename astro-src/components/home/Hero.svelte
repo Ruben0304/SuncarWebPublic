@@ -40,8 +40,7 @@
             class="text-base sm:text-lg md:text-xl lg:text-2xl text-[#012928]/70 leading-relaxed max-w-lg lg:max-w-2xl opacity-0"
             style="animation: subtle-fade-in 0.8s ease-out 0.7s forwards;"
           >
-            Transforma tu hogar o negocio con energía limpia y renovable con nuestros sistemas de paneles solares y
-            baterías de última generación.
+            Transforma tu hogar o negocio con energía limpia y renovable; descubre nuestros kits fotovoltaicos de última generación.
           </p>
         </div>
 

@@ -11,6 +11,9 @@ import Users from "lucide-svelte/icons/users";
 import Award from "lucide-svelte/icons/award";
 import Clock from "lucide-svelte/icons/clock";
 import CheckCircle from "lucide-svelte/icons/circle-check";
+import { obtenerContacto } from "@/lib/contacto";
+
+const contacto = await obtenerContacto();
 
 const services = [
   {
@@ -23,7 +26,7 @@ const services = [
       "Dos años de garantía sobre la instalación",
       "Eficiencia superior al 20%",
       "Instalación profesional certificada",
-      "Tenemos equipos de 3kW, 5kW, 10kW, 25kW, 50kW",
+      "Contamos con equipamiento que se adapta a tu consumo, tanto para tu hogar como para tu negocio",
       "Comercializamos marcas líderes como Huawei, Greenheiss, JSMCH2, Sungrow",
     ],
     color: "from-[#012928] to-[#023d3a]",
@@ -66,7 +69,7 @@ const services = [
       "Análisis de retorno de inversión",
       "Asesoría en financiamiento",
     ],
-    price: "Consulta Gratuita",
+    price: "Consulta online gratuita",
     color: "from-[#F2C300] to-[#AFEB17]",
   },
 ];
@@ -131,11 +134,11 @@ const benefits = [
           <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
             <span class="block animate-fade-in-up">Nuestros</span>
             <span class="block bg-secondary-gradient bg-clip-text text-transparent animate-fade-in-up animation-delay-200">
-              Servicios Solares
+              Servicios
             </span>
           </h1>
           <p class="text-base sm:text-lg lg:text-xl text-[#012928]/70 max-w-2xl mx-auto lg:mx-0 lg:max-w-none leading-relaxed animate-fade-in-up animation-delay-400">
-            Energía solar integral: sistemas eficientes y sostenibles para hogares, negocios y espacios que buscan autonomía y ahorro con energía limpia, eficiente y sostenible. Maximiza el ahorro con sistemas personalizados para cada necesidad.
+            Contamos con un servicio llave en mano: nos encargamos de todo, de principio a fin. Diseñamos, suministramos e instalamos sistemas solares a la medida para hogares y negocios que buscan autonomía energética y ahorro real. En Suncar gestionamos cada etapa del proyecto para que disfrutes de energía limpia, confiable y sin complicaciones desde el primer día.
           </p>
         </div>
 
@@ -166,7 +169,7 @@ const benefits = [
           Servicios Principales
         </div>
         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4">
-          Todo lo que Necesitas para Tu Sistema Solar
+          Todo lo que necesitas para tu casa o negocio
         </h2>
         <p class="text-gray-600 max-w-2xl mx-auto">
           Desde la consulta inicial hasta el mantenimiento continuo, ofrecemos servicios completos para tu transición a la energía solar
@@ -193,6 +196,9 @@ const benefits = [
             </div>
 
             {service.price && <div class="text-2xl font-bold text-primary">{service.price}</div>}
+            {service.price && (
+              <a href="/calculadora" class="mt-3 inline-block font-semibold text-primary underline decoration-[#AFEB17] decoration-2 underline-offset-4">Calcula cuántos kW necesitas</a>
+            )}
           </div>
         ))}
       </div>
@@ -260,11 +266,20 @@ const benefits = [
     <div class="container mx-auto px-4 md:px-6 lg:px-8 text-center">
       <div class="max-w-3xl mx-auto space-y-6">
         <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
-          ¿Listo Para Comenzar Tu Transición Solar?
+          Toma el control de tu energía
         </h2>
         <p class="text-lg text-gray-600">
-          Obtén una consulta gratuita y descubre cómo la energía solar puede transformar tu hogar
+          Instalamos kits fotovoltaicos para que tu casa y tu negocio sigan avanzando.
         </p>
+        <a
+          href={`https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent("Hola, quiero solicitar mi estudio de consumo.")}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block rounded-full bg-[#012928] px-8 py-3.5 font-semibold text-white"
+        >
+          Solicitar mi estudio de consumo
+        </a>
+        <p class="text-sm text-gray-500">La atención online es gratuita; solo se cobra la visita presencial a tu casa.</p>
       </div>
     </div>
   </section>

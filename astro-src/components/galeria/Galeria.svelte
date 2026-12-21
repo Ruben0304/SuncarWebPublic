@@ -75,9 +75,9 @@
   import { imagenResponsive } from "~/lib/imagenes";
 
   const titulos: Record<Categoria, string> = {
-    exterior: "Instalaciones de Exterior",
-    interior: "Instalaciones de Interior",
-    nosotros: "Nosotros",
+    exterior: "Instalaciones en exterior",
+    interior: "Instalaciones en interior",
+    nosotros: "Nuestro equipo",
   };
 
   const descripciones: Record<Categoria, string> = {
@@ -233,9 +233,9 @@
 
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4">Galería de Proyectos</h1>
+      <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4">Proyectos que ya iluminan Cuba</h1>
       <p class="text-lg text-gray-600 max-w-3xl mx-auto">
-        Descubre nuestros proyectos de energía solar, instalaciones y conoce a nuestro equipo profesional
+        Cada instalación es una familia o un negocio que dejó de depender de los cortes eléctricos. Mira lo que hemos construido y conoce a quienes lo hacen posible.
       </p>
     </div>
 
@@ -251,7 +251,7 @@
           }`}
         >
           {titulos[c]}
-          <span class="ml-2 inline-flex items-center rounded-full border border-transparent bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <span class={`ml-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${categoria === c ? "bg-[#AFEB17] text-[#012928]" : "bg-gray-100 text-gray-600"}`}>
             {fotos[c].length}
           </span>
         </button>

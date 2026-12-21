@@ -27,11 +27,11 @@
       <div class="mb-6">
         <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight transition-colors duration-700">
           {#if lightsOn}
-            <span class="text-white">Cuba iluminada </span>
-            <span class="text-[#F2C300]">con Suncar</span>
+            <span class="text-white">Cada luz del mapa </span>
+            <span class="text-[#F2C300]">es un reto resuelto</span>
           {:else}
-            <span class="text-gray-500">Apagón </span>
-            <span class="text-gray-600">sin Suncar</span>
+            <span class="text-gray-500">La oscuridad </span>
+            <span class="text-gray-600">es el reto</span>
           {/if}
         </h2>
       </div>
@@ -41,9 +41,9 @@
         style={`color: ${lightsOn ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.25)"}`}
       >
         {#if lightsOn}
-          {municipios > 0 ? municipios + " municipios" : "Municipios"} con energía solar instalada por Suncar brillan en el mapa.
+          Cada instalación es una solución pensada para su comunidad.
         {:else}
-          Sin energía solar, Cuba queda a oscuras. Activa el interruptor y mira el impacto de Suncar.
+          La energía solar es la respuesta. Enciende el mapa y descubre dónde Suncar ya la hizo realidad.
         {/if}
       </p>
 

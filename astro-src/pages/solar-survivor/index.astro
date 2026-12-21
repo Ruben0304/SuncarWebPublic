@@ -18,6 +18,7 @@ import Sun from "lucide-svelte/icons/sun";
 import Target from "lucide-svelte/icons/target";
 import Trophy from "lucide-svelte/icons/trophy";
 import Users from "lucide-svelte/icons/users";
+import Utensils from "lucide-svelte/icons/utensils";
 import Wifi from "lucide-svelte/icons/wifi";
 import Wind from "lucide-svelte/icons/wind";
 import Zap from "lucide-svelte/icons/zap";
@@ -75,8 +76,8 @@ const ctaParticles = [
 const features = [
   {
     Icon: AlertTriangle,
-    title: "Simulador de Apagones",
-    description: "Enfrenta situaciones reales de cortes eléctricos y toma decisiones críticas para mantener tu hogar funcionando.",
+    title: "Simulador de cortes eléctricos",
+    description: "Enfrenta situaciones reales y toma decisiones clave para mantener tu hogar funcionando.",
     color: "from-[#012928] to-[#AFEB17]",
     delay: 0,
   },
@@ -89,29 +90,29 @@ const features = [
   },
   {
     Icon: Lightbulb,
-    title: "Electrodomésticos Estratégicos",
-    description: "Decide qué equipos conectar: refrigerador, ventilador, internet, televisión. Cada uno afecta tu energía y confort.",
+    title: "Equipos del hogar",
+    description: "Elige qué conectar: refrigerador, ventilador, internet o televisión. Cada equipo consume distinto y afecta tu energía y tu confort.",
     color: "from-[#012928] to-[#023d3a]",
     delay: 200,
   },
   {
     Icon: Gauge,
     title: "Medidor de Confort",
-    description: "Mantén el balance perfecto entre higiene, alimentación, entretenimiento y bienestar familiar.",
+    description: "Mantén el equilibrio entre higiene, alimentación, conectividad y bienestar familiar.",
     color: "from-[#F2C300] to-[#AFEB17]",
     delay: 300,
   },
   {
     Icon: Trophy,
     title: "Sistema de Puntuación",
-    description: "Gana puntos por decisiones inteligentes. Compite por el mejor puntaje y desbloquea logros épicos.",
+    description: "Suma puntos por decisiones inteligentes, compite por el mejor puntaje y desbloquea logros.",
     color: "from-[#012928] to-[#023d3a]",
     delay: 400,
   },
   {
     Icon: Target,
-    title: "Situaciones Difíciles",
-    description: "Enfrenta escenarios desafiantes: días nublados, averías, emergencias familiares. ¿Podrás sobrevivir?",
+    title: "Escenarios desafiantes",
+    description: "Días nublados, averías, emergencias familiares. Cada uno te enseña algo. ¿Cuántos lograrás superar?",
     color: "from-[#F2C300] to-[#AFEB17]",
     delay: 500,
   },
@@ -119,9 +120,9 @@ const features = [
 
 const metrics = [
   { Icon: Droplet, label: "Higiene", color: "from-[#012928] to-[#023d3a]", value: 85 },
-  { Icon: Home, label: "Alimentos", color: "from-[#AFEB17] to-[#F2C300]", value: 92 },
-  { Icon: Wifi, label: "Internet", color: "from-[#012928] to-[#023d3a]", value: 78 },
-  { Icon: Users, label: "Familia", color: "from-[#F2C300] to-[#AFEB17]", value: 88 },
+  { Icon: Utensils, label: "Alimentación", color: "from-[#AFEB17] to-[#F2C300]", value: 92 },
+  { Icon: Wifi, label: "Conectividad", color: "from-[#012928] to-[#023d3a]", value: 78 },
+  { Icon: Users, label: "Bienestar familiar", color: "from-[#F2C300] to-[#AFEB17]", value: 88 },
 ];
 
 const equipos = ["Refrigerador", "Ventilador", "Router WiFi", "Televisión"];
@@ -221,12 +222,11 @@ const iconoManzana =
             </h1>
 
             <p class="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/80 mb-6 md:mb-8 font-light tracking-wide animate-fade-in-up animation-delay-500">
-              Sobrevive a los apagones. Domina la energía solar.
+              Supera los cortes eléctricos y domina la energía solar.
             </p>
 
             <p class="text-base sm:text-lg md:text-xl text-[#AFEB17]/90 mb-8 md:mb-12 max-w-3xl mx-auto animate-fade-in-up animation-delay-1000 px-4">
-              Un simulador de apagones donde cada decisión cuenta. Gestiona tus paneles solares,
-              conecta electrodomésticos estratégicamente y mantén el confort de tu familia.
+              Un simulador donde cada decisión cuenta. Gestiona tus paneles y baterías, elige qué equipos conectar y mantén el confort de tu familia durante los cortes eléctricos. Mientras juegas, aprendes cómo funciona un sistema solar.
             </p>
 
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center animate-fade-in-up animation-delay-1500">
@@ -277,7 +277,7 @@ const iconoManzana =
             style={`transform: translateY(max(0px, 100px - ${sy} * 0.3px)); opacity: min(1, (${sy} - 200) / 400)`}
           >
             <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-12 md:mb-20 text-transparent bg-clip-text bg-gradient-to-r from-[#F2C300] to-[#AFEB17] px-4">
-              Características del Juego
+              ¿Qué encontrarás en el juego?
             </h2>
           </div>
 
@@ -316,7 +316,7 @@ const iconoManzana =
             </h2>
 
             <p class="text-base sm:text-lg md:text-xl text-center text-white/80 mb-12 md:mb-20 max-w-3xl mx-auto px-4">
-              Mantén el equilibrio perfecto en estos aspectos vitales para sobrevivir
+              Mantén en equilibrio lo que más importa en casa durante un corte eléctrico.
             </p>
           </div>
 
@@ -355,7 +355,7 @@ const iconoManzana =
             style={`transform: translateY(max(0px, 100px - (${sy} - 2200) * 0.3px)); opacity: min(1, (${sy} - 2200) / 400)`}
           >
             <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-center mb-12 md:mb-20 text-transparent bg-clip-text bg-gradient-to-r from-[#AFEB17] to-[#F2C300] px-4">
-              Jugabilidad Épica
+              Así se juega
             </h2>
           </div>
 
@@ -371,8 +371,7 @@ const iconoManzana =
                   Ciclo Día/Noche
                 </h3>
                 <p class="text-base sm:text-lg text-white/80 leading-relaxed mb-4 md:mb-6">
-                  Durante el día, tus paneles solares generan energía que puedes usar inmediatamente o almacenar en baterías.
-                  Cuando cae la noche o hay un apagón, dependerás de tu energía almacenada.
+                  De día, tus paneles generan energía que puedes usar al momento o guardar en baterías. De noche, o durante un corte eléctrico, dependes de lo que hayas almacenado. Lo que guardas de día define tu noche.
                 </p>
                 <div class="flex gap-3 md:gap-4">
                   <div class="flex-1 bg-gradient-to-br from-[#F2C300] to-[#AFEB17] rounded-lg md:rounded-xl p-3 md:p-4 text-white transform hover:scale-105 transition-transform duration-500">
@@ -420,9 +419,7 @@ const iconoManzana =
                   Gestión de Equipos
                 </h3>
                 <p class="text-base sm:text-lg text-white/80 leading-relaxed mb-4 md:mb-6">
-                  Conecta y desconecta electrodomésticos según tu energía disponible.
-                  ¿Priorizas el refrigerador para conservar alimentos o el ventilador para mantener el confort?
-                  Cada decisión tiene consecuencias.
+                  Conecta y desconecta equipos según la energía que tengas disponible. ¿Priorizas el refrigerador para conservar los alimentos o el ventilador para estar más cómodo? Cada decisión tiene un costo en energía.
                 </p>
                 <div class="space-y-2">
                   {equipos.map((item, i) => (
@@ -438,6 +435,7 @@ const iconoManzana =
                     </div>
                   ))}
                 </div>
+                <p class="mt-3 text-xs text-white/50">Consumos de referencia dentro del juego.</p>
               </div>
             </div>
           </div>
@@ -468,8 +466,7 @@ const iconoManzana =
               </h2>
 
               <p class="text-base sm:text-lg md:text-xl text-white/80 mb-8 md:mb-10 px-4">
-                Descarga Solar Survivor ahora y demuestra que puedes sobrevivir
-                a cualquier apagón con energía solar inteligente.
+                Descarga Solar Survivor y pon a prueba tu dominio de la energía solar durante los cortes eléctricos.
               </p>
 
               <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">

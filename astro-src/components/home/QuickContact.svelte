@@ -71,7 +71,12 @@
         </a>
       </div>
 
-      <div class="text-center mt-10">
+      <p class="mt-8 text-center text-gray-600">
+        Suncar Instaladora y Suncar Ventas te atienden por WhatsApp. Nuestra tienda,
+        <a href="/tienda" class="font-semibold text-primary underline underline-offset-4">Suncar Depot</a>, está en 42 y 21, Playa.
+      </p>
+
+      <div class="text-center mt-6">
         <a
           href="/contacto"
           class="inline-flex items-center gap-2 text-primary hover:text-[#012928]/60 font-semibold transition-colors duration-300 group"

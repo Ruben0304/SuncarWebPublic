@@ -61,15 +61,15 @@
 
   <div class="container relative mx-auto grid items-center gap-10 px-6 py-14 md:grid-cols-2 md:gap-8 md:px-8 lg:py-16">
     <div>
-      <p class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/50">
-        <span class="h-px w-10 bg-white/30"></span>
-        Kits fotovoltaicos
-      </p>
-
-      <h2 class="mt-5 text-4xl font-bold leading-[0.95] tracking-tight lg:text-5xl xl:text-6xl">
+      <h2 class="text-4xl font-bold leading-[0.95] tracking-tight lg:text-5xl xl:text-6xl">
         Un kit.
         <span class="block text-white/35">Cero apagones.</span>
       </h2>
+
+      <p class="mt-5 max-w-md leading-relaxed text-white/70">
+        Suncar Instaladora diseña, suministra e instala tu sistema llave en mano, con dos años de garantía sobre
+        la instalación.
+      </p>
 
       <div
         class="mt-8 max-w-md"
