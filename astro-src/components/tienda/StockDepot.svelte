@@ -36,11 +36,15 @@
 
   const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const conArticulos = $derived(DEPARTAMENTOS.filter((d) => articulos.some((a) => departamentoDe(a) === d.id)));
-  // Primero lo que se viene a buscar (paneles, inversores, baterías…) y, dentro, lo que tiene foto.
+  // Primero lo que se viene a buscar (paneles, inversores, baterías…) y, dentro, de menor a mayor
+  // precio. Lo que aún no tiene precio va al final de su departamento.
   const ordenados = $derived(
     [...articulos].sort((a, b) => {
       const orden = (x: ArticuloDepot) => DEPARTAMENTOS.findIndex((d) => d.id === departamentoDe(x));
-      return orden(a) - orden(b) || Number(!a.foto) - Number(!b.foto);
+      const precio = (x: ArticuloDepot) => x.precio ?? Number.MAX_VALUE;
+      // Sin mezclar categorías del departamento (p. ej. los MPPT van después de los inversores).
+      const categoria = (x: ArticuloDepot) => DEPARTAMENTOS[orden(x)].categorias.indexOf(x.categoria.toUpperCase());
+      return orden(a) - orden(b) || categoria(a) - categoria(b) || precio(a) - precio(b) || a.nombre.localeCompare(b.nombre, "es", { numeric: true });
     }),
   );
   const filtrados = $derived.by(() => {
