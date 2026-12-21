@@ -33,7 +33,7 @@
       nuevo: true,
       dropdown: [
         { name: "Productos Online", href: "/productos" },
-        { name: "Tienda Física", href: "/tienda", badge: "Nuevo", badgeVariant: "nuevo" },
+        { name: "Suncar Depot", href: "/tienda", badge: "Nuevo", badgeVariant: "nuevo" },
       ],
     },
     {
