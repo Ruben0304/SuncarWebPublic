@@ -68,27 +68,19 @@ const targetAudiences = [
   },
 ];
 
+const fotosCubespauto = [
+  { archivo: "cubespauto-instalacion", alt: "Instaladores de Cubespauto montando paneles solares en un tejado", encuadre: "object-[center_30%]" },
+  { archivo: "cubespauto-garaje", alt: "Instaladores de Cubespauto trabajando en un garaje" },
+  { archivo: "cubespauto-equipo", alt: "Equipo de instaladores de Cubespauto" },
+];
+
 const values = [
-  {
-    icon: Sun,
-    title: "Sostenibilidad",
-    description: "Implementamos soluciones energéticas donde la sostenibilidad es nuestra operativa diaria: limpia, consciente y orientada al futuro.",
-  },
-  {
-    icon: CheckCircle,
-    title: "Honestidad",
-    description: "Guiados por la honestidad en cada estudio y solución que ofrecemos a nuestros clientes.",
-  },
-  {
-    icon: Award,
-    title: "Responsabilidad",
-    description: "Compromiso con instalaciones precisas y mantenimiento permanente de todos nuestros sistemas.",
-  },
-  {
-    icon: Heart,
-    title: "Pasión",
-    description: "Integramos tecnología y creatividad con pasión para evolucionar con las necesidades reales de Cuba.",
-  },
+  { icon: Award, title: "Liderazgo", description: "Orientar el mercado con conocimiento y ejecución.", proof: "Proyectos verificables, educación útil y presencia institucional." },
+  { icon: Target, title: "Rigor técnico", description: "Decidir con datos y criterios de ingeniería.", proof: "Levantamiento, memoria de cálculo, protecciones, configuración y pruebas." },
+  { icon: CheckCircle, title: "Transparencia", description: "Explicar posibilidades, límites y responsabilidades.", proof: "No prometer autonomía fija, exclusividad inexistente ni garantías ambiguas." },
+  { icon: Sun, title: "Garantía real", description: "Documentar el alcance y responder según condiciones.", proof: "Garantía escrita, trazabilidad, canales de soporte y evidencias." },
+  { icon: Heart, title: "Cercanía", description: "Hablar claro y acompañar decisiones complejas.", proof: "Lenguaje comprensible, seguimiento y orientación posventa." },
+  { icon: TrendingUp, title: "Innovación", description: "Adoptar tecnología que resuelva necesidades reales.", proof: "Monitoreo, almacenamiento, eficiencia y soluciones escalables." },
 ];
 ---
 
@@ -108,7 +100,7 @@ const values = [
           </span>
         </h1>
         <p class="text-lg lg:text-xl text-white/80 max-w-3xl mx-auto leading-relaxed animate-fade-in-up animation-delay-600">
-          Instala el futuro. Somos una empresa cubana líder en soluciones de energía solar, descendiente de una compañía española con más de 5 años transformando hogares y negocios cubanos.
+          SUNCAR es una empresa cubana especializada en energía renovable, ingeniería fotovoltaica, distribución de equipamiento solar e integración de soluciones para hogares, negocios, instituciones y proyectos de mayor escala. Su propuesta se apoya en el diagnóstico, el diseño responsable, la instalación especializada, la comercialización de equipos y el acompañamiento posterior.
         </p>
       </div>
     </div>
@@ -135,11 +127,47 @@ const values = [
           Construimos Sostenibilidad, Tecnología y Futuro
         </h2>
         <p class="text-lg text-gray-600 leading-relaxed">
-          Somos SUNCAR, una empresa cubana, descendiente de una compañía española con más de cinco años de experiencia en energías renovables. Ofrecemos soluciones integrales en energía solar para hogares y negocios, trabajando con marcas líderes que garantizan tecnología confiable, eficiente y segura.
+          Somos SUNCAR, una empresa que impulsa el cambio hacia la energía solar en Cuba. Como filial de Cubespauto, compañía española con más de cinco años de trayectoria en energías renovables, integramos equipos de marcas líderes que aseguran eficiencia, respaldo y confianza.
         </p>
         <p class="text-lg text-gray-600 leading-relaxed">
-          Nuestro equipo altamente capacitado y la cobertura nacional nos permiten brindar un servicio ágil y profesional en todo el país. Más que instalar sistemas, construimos sostenibilidad, tecnología y futuro. Nos distinguimos por la excelencia operativa, la atención personalizada y una visión clara: mejorar la calidad de vida mientras cuidamos del planeta.
+          Contamos con cobertura en todo el país y un equipo especializado que responde con agilidad y cercanía. No solo instalamos sistemas: acercamos soluciones sostenibles para elevar la calidad de vida en hogares y negocios, cuidando el entorno a largo plazo.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Origen: la casa matriz en España -->
+  <section class="bg-[#F2F2EF] pb-16 lg:pb-20">
+    <div class="container mx-auto px-4 md:px-6 lg:px-8">
+      <div class="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-2 md:gap-10">
+        <!-- Las fotos se turnan solas (solo CSS, sin JavaScript). -->
+        <div class="pase relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-xl">
+          {fotosCubespauto.map((foto, i) => (
+            <img
+              src={`/images/nosotros/${foto.archivo}.webp`}
+              alt={foto.alt}
+              loading="lazy"
+              decoding="async"
+              class={`absolute inset-0 h-full w-full object-cover ${foto.encuadre ?? ""}`}
+              style={`animation-delay: ${i * 4}s`}
+            />
+          ))}
+        </div>
+        <div class="space-y-4">
+          <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-primary">De España a Cuba</h2>
+          <p class="text-lg text-gray-600 leading-relaxed">
+            Suncar es filial de Cubespauto, empresa española especializada en energía solar fotovoltaica y
+            movilidad eléctrica, con sede en Madrid y más de 300 proyectos terminados.
+          </p>
+          <a
+            href="https://cubespauto.es"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 font-semibold text-primary underline decoration-[#AFEB17] decoration-2 underline-offset-4"
+          >
+            Conocer Cubespauto <ArrowRight class="w-4 h-4" />
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -154,7 +182,7 @@ const values = [
           </div>
           <h3 class="text-2xl font-bold text-primary mb-4 animate-fade-in-up animation-delay-800">Nuestra Misión</h3>
           <p class="text-gray-600 leading-relaxed animate-fade-in-up animation-delay-1000">
-            Impulsar el uso de energías renovables en Cuba, conectando hogares y negocios con soluciones solares inteligentes, personalizadas y sostenibles; combinar tecnología, agilidad y excelencia operativa con el compromiso de colaboradores comprometidos, para ofrecer una experiencia única que transforme y eleve la calidad de vida de cada cliente.
+            Diseñamos, suministramos e integramos soluciones fotovoltaicas confiables para hogares, negocios e instituciones en Cuba, combinando tecnología, rigor técnico y acompañamiento cercano para ofrecer autonomía energética, continuidad operativa y tranquilidad.
           </p>
         </div>
 
@@ -164,7 +192,7 @@ const values = [
           </div>
           <h3 class="text-2xl font-bold text-primary mb-4 animate-fade-in-up animation-delay-1000">Nuestra Visión</h3>
           <p class="text-gray-600 leading-relaxed animate-fade-in-up animation-delay-1200">
-            Establecer en Cuba soluciones solares inteligentes como inversión estratégica, transformando el gasto energético en rentabilidad para hogares y empresas. Encabezar el futuro energético a nivel nacional siendo líderes en soluciones renovables, inteligentes, accesibles y sostenibles.
+            Ser la marca cubana de referencia en soluciones fotovoltaicas integrales a nivel nacional e internacional, reconocida por la calidad de su ingeniería, la transparencia de su orientación comercial, la capacidad de ejecutar proyectos de alto impacto y una relación posventa que inspire confianza a largo plazo.
           </p>
         </div>
       </div>
@@ -178,13 +206,13 @@ const values = [
         <div class="inline-block px-4 py-2 bg-[#012928] text-white text-sm font-semibold rounded-full mb-4">
           Nuestros Valores
         </div>
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4">Los Principios Que Nos Guían</h2>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-primary mb-4">Valores expresados en conducta</h2>
         <p class="text-gray-600 max-w-2xl mx-auto">
-          SUNCAR implementa soluciones energéticas con valores sólidos que definen nuestra forma de trabajo y compromiso con Cuba
+          Qué significa cada valor y cómo lo demostramos
         </p>
       </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {values.map((value, index) => (
           <div class="text-center hover-magnetic">
             <div class={`w-20 h-20 bg-secondary-gradient rounded-2xl flex items-center justify-center text-white mx-auto mb-6 glow-on-hover animate-scale-in ${d(200 + index * 200)}`}>
@@ -192,6 +220,7 @@ const values = [
             </div>
             <h3 class={`text-lg font-bold text-primary mb-3 animate-fade-in-up ${d(400 + index * 200)}`}>{value.title}</h3>
             <p class={`text-gray-600 text-sm leading-relaxed animate-fade-in-up ${d(600 + index * 200)}`}>{value.description}</p>
+            <p class="mt-2 text-sm leading-relaxed text-primary"><span class="font-semibold">Cómo se demuestra:</span> {value.proof}</p>
           </div>
         ))}
       </div>
@@ -280,3 +309,16 @@ const values = [
     </div>
   </section>
 </SiteLayout>
+
+<style>
+  .pase img { opacity: 0; animation: turno 12s infinite; }
+  .pase img:first-child { opacity: 1; }
+  @keyframes turno {
+    0% { opacity: 0; }
+    8%, 33% { opacity: 1; }
+    41%, 100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pase img { animation: none; }
+  }
+</style>
