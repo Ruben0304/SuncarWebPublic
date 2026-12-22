@@ -1,131 +1,84 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Web pública de SunCar (energía solar, Cuba): `suncarsrl.com`. Astro 7 + Svelte 5 + TypeScript,
+servida con Express. Texto del sitio en español.
 
-## Project Overview
+## Reglas de seguridad
+- NUNCA hagas push a `main`. Con el Railway del jefe conectado, un push a `main` despliega. Solo
+  se conecta durante un release. No empujes sin que te lo pidan.
+- Antes de publicar, usa la skill `auditoria-produccion`.
+- `.env*` está en `.gitignore`: solo local. No pegues tokens, claves ni contraseñas en el código
+  ni en los `.md`.
+- Sin `.env.local`, `lib/backend-url.ts` cae en `https://api.suncarsrl.com` (PRODUCCIÓN).
+  En local define siempre `BACKEND_URL` y `NEXT_PUBLIC_BACKEND_URL=http://localhost:8000`.
+- No instales `node_modules` en worktrees de documentación.
 
-This is a **Suncar solar energy company landing page** built with **Next.js 15, React 19, and TypeScript**. The project is automatically synced with v0.dev deployments and uses modern web technologies including Tailwind CSS and Radix UI components.
+## Comandos
+- `npm run dev:astro`: desarrollo del sitio real (puerto 4322).
+- `npm run build` (= `astro build`) y `npm start` (`node server.mjs`: Express + Astro, brotli/gzip,
+  cabeceras de seguridad, `/healthz`).
+- `npm run smoke -- <url>`: pruebas de humo de un sitio ya corriendo (por defecto
+  `http://localhost:4321`). Detecta islas con hijos estáticos y React en el navegador.
+- `npm run dev`, `npm run build:next`, `npm run lint`: SOLO el sitio anterior en Next (`app/`).
+  No es lo que se despliega.
+- No hay pruebas unitarias. La comprobación es `build` + `smoke`.
+- Node >= 22.23.4 (`engines`); `.node-version` fija 24 para Railway.
 
-## Development Commands
+## Despliegue
+- Producción: Railway (cuenta del jefe desde 2026-10-01). `railway.json`: `npm start`, health check
+  `/healthz`. No hay CLI ni logs de producción desde aquí.
+- `NEXT_PUBLIC_BACKEND_URL` debe existir en el *build*: `astro.config.mjs` la inlinea en el JS del
+  navegador (`process.env.NEXT_PUBLIC_BACKEND_URL`). Si falta, avisa y usa el backend de producción.
+- Backend: repo hermano `SunCarBackend`. Ver `../SunCarBackend/docs/DESARROLLO_LOCAL.md`.
 
-- **Development server**: `npm run dev` (Next.js development mode)
-- **Local work (since 2026-10-01)**: run on port 3001 against the local backend. `.env.local` (per
-  developer, not in git) must set
-  `BACKEND_URL`/`NEXT_PUBLIC_BACKEND_URL=http://localhost:8000` and `BACKEND_AUTH_TOKEN`; without it
-  `lib/backend-url.ts` falls back to `https://api.suncarsrl.com` (production). The repo is connected to
-  the boss's Railway only during a release (while connected, a push to `main` deploys); never push unless
-  asked. See `../SunCarBackend/docs/DESARROLLO_LOCAL.md`
-- **Build**: `npm run build` (`astro build`; el sitio corre en Astro, el código de Next sigue en `app/` y se compila con `npm run build:next`)
-- **Start**: `npm run start` (`node server.mjs`: Express + Astro, con brotli/gzip, cabeceras de seguridad y `/healthz`)
-- **Dev (Astro)**: `npm run dev:astro` (puerto 4322); **pruebas de humo** de un sitio ya corriendo: `npm run smoke -- <url>`
-- **Node**: >= 22.23.4 (Astro 7); `.node-version` fija 24 para Railway
-- **Railway**: `railway.json` define el arranque y el health check. `NEXT_PUBLIC_BACKEND_URL` debe existir en el *build* (se inlinea en el JS del navegador)
-- **Lint**: `npm run lint` (Next.js built-in ESLint)
+## Arquitectura
+- Todo lo que sirve el sitio sale de `astro-src/` (`srcDir`). Alias: `~/` = `astro-src/`,
+  `@/` = raíz del repo.
+- `app/`, `components/*.tsx`, `hooks/`, `styles/` de la raíz son el sitio anterior en Next/React.
+  Solo se reutilizan los módulos de TypeScript puro: `lib/`, `services/`, `types/`. `styles/globals.css`
+  sí lo carga `BaseLayout` (Tailwind).
+- `app/api/*` NO lo sirve Astro. Astro solo expone `astro-src/pages/api/` (`contactos`,
+  `contactos/provincia/[codigo]`, `ofertas/detalle-publico/[id]`, estadísticas de clientes públicas).
+  Lo demás (chat, cotización, feria, galeriaweb…) solo existe en el sitio Next.
+- Una página = `SiteLayout` + su contenido: HTML estático en `.astro` (preferido, cero JS) o una
+  sola isla Svelte (`client:load` / `client:visible`). Opciones `nav`, `footer`, `chat`, `marca`.
+- Un `.astro` NUNCA pasa hijos interactivos a una isla: llegan como `<astro-slot>` y no se hidratan.
+- Estado con runas en `astro-src/lib/*.svelte.ts`. Iconos de `lucide-svelte`.
+- No importes `zustand`, `@/hooks`, `@/components` ni `app/` desde `astro-src`: arrastran React.
+- Imágenes por `/_image`: `optimizedImage` e `imageSrcset` de `@/lib/image`. Dominios permitidos:
+  `s3.suncarsrl.com` y `*.supabase.co`.
+- Páginas con datos del backend son SSR con `memo` de `@/lib/memo` (caché con TTL y deduplicación).
+  El middleware cachea HTML 60 s y `/_image` en memoria (no en dev).
 
-## Architecture & Structure
+## Convenciones y trampas
+- Código y comentarios en español. Commits en español, estilo `feat(tienda): …`, `fix(ofertas): …`.
+- Backend: usa `getBackendUrl()` en servidor. En el navegador se lee `process.env.NEXT_PUBLIC_BACKEND_URL`.
+- Un fallo del backend no debe romper la página: devuelve `null` y deja que la isla reintente.
+- Para rutas /api proxy nuevas usa `astro-src/server/proxy.ts` (`pedirBackend`, `json`, `fallo`):
+  timeout, JSON, `no-store`, errores genéricos.
+- `lib/catalogo-en-revision.ts`: `CATALOGO_EN_REVISION = true` oculta `/ofertas` y `/productos`
+  (aviso, sin sitemap). La portada y `/tienda` siguen. Para publicar de nuevo, ponla en `false`.
+- Paleta (fuente: `tailwind.config.ts`): Emerald Circuit `#012928` (`primary`), Volt Green `#AFEB17`,
+  Solar Radiance `#F2C300`, Midnight `#0A052D`, fondo `#F2F2EF`.
+  Degradado `from-[#AFEB17] to-[#F2C300]`: texto encima en `#012928`. Nunca como `bg-clip-text` sobre
+  claro (contraste 1.4–1.7:1): ponlo detrás del texto con `box-decoration-clone`.
+- La paleta antigua azul/naranja (`#0F2B66`, `#F26729`, `#FDB813`) está obsoleta. No la reintroduzcas.
+- El carrito guarda en `localStorage` la clave `suncar-cart-storage-v2` con el JSON de zustand.
+  No cambies ese formato: rompe los carritos guardados.
+- La CSP vive en `server.mjs`. Un dominio externo nuevo (scripts, imágenes de API, mapas) hay que
+  añadirlo ahí.
+- Los `.md` de `doc/` son referencias de API del backend y planes viejos. No los edites sin motivo.
 
-### El sitio actual: Astro + Svelte (`astro-src/`)
-Sin React en el navegador. Todo lo que sirve `npm run build` / `npm start` sale de `astro-src/`;
-`app/`, `components/`, `hooks/` de la raíz son el sitio anterior en Next.js (aún compila con
-`build:next`) y solo se reutilizan sus módulos de TypeScript puro (`lib/`, `services/`, `types/`).
+## Módulos
+Las reglas se cargan solas al tocar archivos que coinciden con sus `paths`.
 
-- `layouts/BaseLayout.astro`: `<head>`, SEO y JSON-LD. `layouts/SiteLayout.astro`: BaseLayout + el
-  chrome (cargador, menú, WhatsApp flotante, avisos, pie), que vive solo ahí.
-- **Una página = `SiteLayout` + su contenido**: HTML estático en el `.astro` (lo preferido: cero JS)
-  o una sola isla Svelte (`client:load`/`client:visible`). Opciones `nav`/`footer`/`chat={false}`.
-- Un `.astro` NUNCA debe pasar hijos interactivos a una isla: llegan como HTML estático
-  (`<astro-slot>`) y no se hidratan. `npm run smoke` lo detecta.
-- `components/{chrome,home,ui}` y `components/<pagina>/`; `lib/` = ayudantes de Svelte (estado con
-  runas en `*.svelte.ts`, p. ej. `cart.svelte.ts`, `contacto.svelte.ts`, `toast.svelte.ts`).
-- Alias: `~/` = `astro-src/`, `@/` = raíz del repo. Svelte 5 con runas; iconos de `lucide-svelte`.
-- Imágenes por `/_image` (`@/lib/image`: `optimizedImage`, `imageSrcset`). No usar `zustand` ni
-  nada de `@/hooks` o `@/components/ui` (arrastran React).
-- Páginas con datos del servidor (blog, ofertas, ficha de producto) son SSR con `memo` de `lib/memo.ts`.
-
-### Sitio anterior (Next.js)
-### Core Framework
-- **Next.js 15** with App Router (`app/` directory structure)
-- **React 19** with client-side components
-- **TypeScript** for type safety
-- **Tailwind CSS** with custom configuration and design system
-
-### Key Directories
-- `app/` - Next.js app router pages and layouts
-- `components/` - Reusable UI components
-  - `ui/` - Shadcn/ui component library
-  - `feats/` - Feature-specific components (chat assistant)
-- `hooks/` - Custom React hooks
-- `lib/` - Utility functions and configurations
-- `public/` - Static assets including project images
-- `styles/` - Global CSS files
-
-### Design System
-Brand palette — defined in `tailwind.config.ts`, which is the source of truth:
-- **Emerald Circuit** `#012928` (`primary`) — main text and dark surfaces
-- **Volt Green** `#AFEB17` (`volt-green`) — bright accent
-- **Solar Radiance** `#F2C300` (`solar-radiance`) — warm accent
-- **Midnight Voltage** `#0A052D` (`midnight`) — very dark surfaces
-- **Page background** `#F2F2EF` (set on `body` in `styles/globals.css`)
-- **Accent gradient**: `bg-gradient-to-r from-[#AFEB17] to-[#F2C300]`. Text on top of it goes in
-  `#012928` — both stops are very light and white text disappears on them. For the same reason,
-  never use this gradient as `bg-clip-text` on a light surface: the stops sit at 1.4–1.7:1 against
-  white. To highlight a phrase, put the gradient *behind* the text (add `box-decoration-clone` so
-  it survives line wrapping), never inside the glyphs.
-- The old blue/orange palette (`#0F2B66`, `#F26729`, `#FDB813`) is **obsolete** and no longer
-  appears anywhere in the codebase — not in colors, not in identifiers. Don't reintroduce it.
-- **Component library**: Radix UI with shadcn/ui styling
-- **Responsive design**: Mobile-first approach with Tailwind breakpoints
-
-### Page Structure
-- **Homepage** (`app/page.tsx`): Main landing page with hero, about, testimonials, and CTA sections
-- **Projects** (`app/projectos/page.tsx`): Project showcase page
-- **Contact** (`app/contacto/page.tsx`): Contact information page
-- **Quotation** (`app/cotizacion/page.tsx`): Solar installation quotation page with appliance selection
-- **Services** (`app/servicios/page.tsx`): Services information page
-- **Testimonials** (`app/testimonios/page.tsx`): Customer testimonials page
-- **Layout** (`app/layout.tsx`): Root layout with global ChatAssistant component
-
-### Key Features
-1. **Interactive Chat Assistant** (`components/feats/chat/ChatAssistant.tsx`):
-   - Client-side React component with mock backend
-   - Feedback system with modal interactions
-   - Suggestion system for common questions
-   - TypeScript interfaces for message handling
-
-2. **Navigation System** (`components/navigation.tsx`):
-   - Fixed floating navigation with backdrop blur
-   - Mobile-responsive hamburger menu
-   - Scroll-aware styling changes
-
-3. **Animation System**:
-   - Custom Tailwind animations and keyframes
-   - Lottie animations integration (`components/lottie-animation.tsx`)
-   - Smooth transitions and hover effects
-
-4. **Location Services** (`components/LocationMapPicker.tsx`):
-   - Interactive map component for location selection
-   - Leaflet and React Leaflet integration
-   - Geographic data handling for service areas
-
-### Package Management
-- Uses **npm** (package-lock.json present)
-- Also has **pnpm-lock.yaml** (pnpm compatible)
-- Key dependencies: Next.js, React, Radix UI, Tailwind CSS, Lucide icons, React Markdown, Leaflet, React Hook Form, Zod
-
-### Environment Configuration
-- **Environment variables**: Configured via `.env` file (not committed to repository)
-- **Backend URL**: `NEXT_PUBLIC_BACKEND_URL` - API endpoint for backend services (client and server accessible)
-- **Security**: Backend URL is now client-accessible using `NEXT_PUBLIC_` prefix (similar to GAME_URL pattern)
-- **Deployment**: Configured in Railway environment variables for production
-
-## Development Notes
-
-- This is a **client-side focused** application with "use client" directives
-- **Image optimization** using Next.js Image component
-- **Responsive design** prioritized throughout components
-- **Spanish language** content for Cuban solar energy market
-- **Mock data** used for testimonials and chat responses
-- **Form handling** with React Hook Form and Zod validation
-- **Map integration** with Leaflet for location-based services
-- **Comprehensive UI library** with extensive Radix UI components
-- **v0.dev integration** - changes sync automatically from v0.dev deployments
+| Módulo | Regla | Qué cubre |
+|--------|-------|-----------|
+| Sitio Astro | `.claude/rules/astro-sitio.md` | Layouts, islas, servidor Express, middleware, proxy, smoke |
+| Tienda y Depot | `.claude/rules/tienda-depot.md` | `/tienda`, `/productos`, carrito, stock de Suncar Depot, catálogo en revisión |
+| Ofertas y kits | `.claude/rules/ofertas.md` | `/ofertas`, "armar mi kit", recomendador con IA, fotos de equipos |
+| Blog | `.claude/rules/blog.md` | Listado y artículos, Markdown a HTML, categorías |
+| Calculadora y cotización | `.claude/rules/calculadora-cotizacion.md` | Dimensionamiento solar, `/calculadora`, `/cotizacion`, servicios de cálculo |
+| Portada y contacto | `.claude/rules/portada-contacto.md` | Portada, contacto por provincia, mapas, galería, estadísticas públicas |
+| Invitaciones y tarjetas | `.claude/rules/invitaciones-tarjetas.md` | `/invitaciones`, tarjeta personal `/tarjeta/[slug]` |
+| Sitio anterior (Next) | `.claude/rules/next-heredado.md` | `app/`, React de la raíz, feria, chat, rutas `app/api` |

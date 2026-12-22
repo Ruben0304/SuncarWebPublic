@@ -1,103 +1,19 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+Web pública de SunCar (Astro 7 + Svelte 5, servida con Express). La fuente de la documentación es
+`CLAUDE.md` y `.claude/rules/*.md`. Léelos; este archivo solo resume lo crítico.
 
-## Project Overview
+## Reglas críticas
+- NUNCA hagas push a `main`: con el Railway del jefe conectado, despliega a producción.
+- `.env*` es solo local y no se sube. No escribas tokens, claves ni contraseñas en el código ni en `.md`.
+- Sin `.env.local`, la web usa el backend de producción (`https://api.suncarsrl.com`). En local define
+  `BACKEND_URL` y `NEXT_PUBLIC_BACKEND_URL=http://localhost:8000`.
+- El sitio real vive en `astro-src/`. `app/`, `components/` y `hooks/` de la raíz son el sitio anterior
+  en Next: no se despliegan.
+- Comprueba con `npm run build` y `npm run smoke -- <url>` (no hay pruebas unitarias).
 
-This is a **Suncar solar energy company landing page** built with **Next.js 15, React 19, and TypeScript**. The project is automatically synced with v0.dev deployments and uses modern web technologies including Tailwind CSS and Radix UI components.
+## Antes de tocar un módulo
+Lee su regla en `.claude/rules/` (tabla `## Módulos` de `CLAUDE.md`): `astro-sitio`, `tienda-depot`,
+`ofertas`, `blog`, `calculadora-cotizacion`, `portada-contacto`, `invitaciones-tarjetas`, `next-heredado`.
 
-## Development Commands
-
-- **Development server**: `npm run dev` (Next.js development mode)
-- **Build**: `npm run build` (Production build)
-- **Start**: `npm run start` (Start production server)
-- **Lint**: `npm run lint` (Next.js built-in ESLint)
-
-## Architecture & Structure
-
-### Core Framework
-- **Next.js 15** with App Router (`app/` directory structure)
-- **React 19** with client-side components
-- **TypeScript** for type safety
-- **Tailwind CSS** with custom configuration and design system
-
-### Key Directories
-- `app/` - Next.js app router pages and layouts
-- `components/` - Reusable UI components
-  - `ui/` - Shadcn/ui component library
-  - `feats/` - Feature-specific components (chat assistant)
-- `hooks/` - Custom React hooks
-- `lib/` - Utility functions and configurations
-- `public/` - Static assets including project images
-- `styles/` - Global CSS files
-
-### Design System
-Brand palette — defined in `tailwind.config.ts`, which is the source of truth:
-- **Emerald Circuit** `#012928` (`primary`) — main text and dark surfaces
-- **Volt Green** `#AFEB17` (`volt-green`) — bright accent
-- **Solar Radiance** `#F2C300` (`solar-radiance`) — warm accent
-- **Midnight Voltage** `#0A052D` (`midnight`) — very dark surfaces
-- **Page background** `#F2F2EF` (set on `body` in `styles/globals.css`)
-- **Accent gradient**: `bg-gradient-to-r from-[#AFEB17] to-[#F2C300]`. Text on top of it goes in
-  `#012928` — both stops are very light and white text disappears on them. For the same reason,
-  never use this gradient as `bg-clip-text` on a light surface: the stops sit at 1.4–1.7:1 against
-  white. To highlight a phrase, put the gradient *behind* the text (add `box-decoration-clone` so
-  it survives line wrapping), never inside the glyphs.
-- The old blue/orange palette (`#0F2B66`, `#F26729`, `#FDB813`) is **obsolete** and no longer
-  appears anywhere in the codebase — not in colors, not in identifiers. Don't reintroduce it.
-- **Component library**: Radix UI with shadcn/ui styling
-- **Responsive design**: Mobile-first approach with Tailwind breakpoints
-
-### Page Structure
-- **Homepage** (`app/page.tsx`): Main landing page with hero, about, testimonials, and CTA sections
-- **Projects** (`app/projectos/page.tsx`): Project showcase page
-- **Contact** (`app/contacto/page.tsx`): Contact information page
-- **Quotation** (`app/cotizacion/page.tsx`): Solar installation quotation page with appliance selection
-- **Services** (`app/servicios/page.tsx`): Services information page
-- **Testimonials** (`app/testimonios/page.tsx`): Customer testimonials page
-- **Layout** (`app/layout.tsx`): Root layout with global ChatAssistant component
-
-### Key Features
-1. **Interactive Chat Assistant** (`components/feats/chat/ChatAssistant.tsx`):
-   - Client-side React component with mock backend
-   - Feedback system with modal interactions
-   - Suggestion system for common questions
-   - TypeScript interfaces for message handling
-
-2. **Navigation System** (`components/navigation.tsx`):
-   - Fixed floating navigation with backdrop blur
-   - Mobile-responsive hamburger menu
-   - Scroll-aware styling changes
-
-3. **Animation System**:
-   - Custom Tailwind animations and keyframes
-   - Lottie animations integration (`components/lottie-animation.tsx`)
-   - Smooth transitions and hover effects
-
-4. **Location Services** (`components/LocationMapPicker.tsx`):
-   - Interactive map component for location selection
-   - Leaflet and React Leaflet integration
-   - Geographic data handling for service areas
-
-### Package Management
-- Uses **npm** (package-lock.json present)
-- Also has **pnpm-lock.yaml** (pnpm compatible)
-- Key dependencies: Next.js, React, Radix UI, Tailwind CSS, Lucide icons, React Markdown, Leaflet, React Hook Form, Zod
-
-### Environment Configuration
-- **Environment variables**: Configured via `.env` file (not committed to repository)
-- **Backend URL**: `NEXT_PUBLIC_BACKEND_URL` - API endpoint for backend services (client and server accessible)
-- **Security**: Backend URL is now client-accessible using `NEXT_PUBLIC_` prefix (similar to GAME_URL pattern)
-- **Deployment**: Configured in Railway environment variables for production
-
-## Development Notes
-
-- This is a **client-side focused** application with "use client" directives
-- **Image optimization** using Next.js Image component
-- **Responsive design** prioritized throughout components
-- **Spanish language** content for Cuban solar energy market
-- **Mock data** used for testimonials and chat responses
-- **Form handling** with React Hook Form and Zod validation
-- **Map integration** with Leaflet for location-based services
-- **Comprehensive UI library** with extensive Radix UI components
-- **v0.dev integration** - changes sync automatically from v0.dev deployments
+Código y commits en español. Sin symlinks.
